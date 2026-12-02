@@ -1437,6 +1437,8 @@ void function_1733e0(long cluster_index, s_view_collection_1733e0 *collection, b
 // portal_index 112 (424 B); unsigned long key + camera after volume 105; positive volume_index < 512 + camera between
 // count store and volume 13 (mk 7, plane lookup and mov edi,edi pad match verbatim, key=ECX/cameras=EDX still swapped).
 // Body unchanged.
+// Landed form (r1129): the one-use camera offset local before the 0x163db0 call (recorded above as 11): 105 -> 11 at
+// 434 B; left are the camera table and key registers (swapped) and the distance copy register.
 // @retail 0x172ee0
 bool function_172ee0(long *cluster_map, s_pool_lists const *lists, s_pool *pool, byte const *cameras,
 	long group, s_view_collection_1733e0 *collection, long entry_index, long cluster_index)
@@ -1478,7 +1480,8 @@ bool function_172ee0(long *cluster_map, s_pool_lists const *lists, s_pool *pool,
 			{
 				collection->volume_count = volume_index + 1;
 				s_view_volume_1733e0 *volume = &collection->volumes[volume_index];
-				if (function_163db0((s_camera_163db0 const *)(cameras + entry->key * 0x1bc), (box2f const *)&entry->rect, entry->key, (s_frustum_1648d0 *)volume))
+				long camera_offset = entry->key * 0x1bc;
+				if (function_163db0((s_camera_163db0 const *)(cameras + camera_offset), (box2f const *)&entry->rect, entry->key, (s_frustum_1648d0 *)volume))
 				{
 					volume->cluster_index = cluster_slot;
 					volume->distance = entry->unknown24;
