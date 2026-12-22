@@ -7448,6 +7448,12 @@ bool __stdcall function_3a5c0(byte const *configuration, real low, real high, lo
     bool center, bool shift, bool clip, bool skip_state, real *depth_out);
 void function_47ea0(short stage, byte flags);
 
+/* the transform of one texture stage in the vertex shader constants: a row for u and a row for v */
+struct s_stage_transform_4f7e0
+{
+    struct { real x, y, z, w; } rows[2];
+};
+
 // score 317 (was 325): the first loop normalizes the direction through the shared
 // normalize_inline instead of the hand-expanded length and scale (retail's 1592 B). Still differs: the length sum
 // keeps the last component in st(0) where retail reloads it; loop 2's base and the perspective test, below.
@@ -7778,7 +7784,7 @@ bool __stdcall function_4f7e0(long tag, s_501e0 const *points, long count, long 
             long total = count - 1;
             for (; i < total; ++i)
             {
-                function_501e0(points + i, perspective, midpoints + i);
+                function_501e0(points + i, segments && perspective, midpoints + i);
                 vector3f direction;
                 vector3d_from_points3d(&points[i].field_0, &points[i + 1].field_0, &direction);
                 normalize_inline(&direction);
@@ -7811,12 +7817,11 @@ bool __stdcall function_4f7e0(long tag, s_501e0 const *points, long count, long 
             {
                 vector3f delta;
                 vector3d_from_points3d(&points[i].field_0, &g_4b9da0, &delta);
-                real depth = 0.0f - (g_4b9dac.i * delta.i + g_4b9dac.k * delta.k + g_4b9dac.j * delta.j);
                 point3f position = points[i].field_0;
-                real low = depth - points[i].field_10;
-                low = PIN(low, g_4b9de0, g_4b9de4);
-                real high = depth + points[i].field_10;
-                high = PIN(high, g_4b9de0, g_4b9de4);
+                real depth = 0.0f - basis_dot_xzy(&delta, &g_4b9dac);
+                real radius = points[i].field_10;
+                real low = PIN(depth - radius, g_4b9de0, g_4b9de4);
+                real high = PIN(depth + radius, g_4b9de0, g_4b9de4);
                 if (high > low && depth != 0.0f)
                 {
                     real adjusted_depth;
@@ -7828,40 +7833,40 @@ bool __stdcall function_4f7e0(long tag, s_501e0 const *points, long count, long 
                         function_1c590((s_shader_cache *)g_51f0f0, *(long *)(*(byte **)(g_485a80 + 0x5c) + 0x84), 0);
                         function_1c710(g_51f0f0);
                         function_1cf50();
-                        real constants[32];
-                        constants[0] = 1.0f;
-                        constants[1] = 0.0f;
-                        constants[2] = 0.0f;
-                        constants[3] = 0.0f;
-                        constants[4] = 0.0f;
-                        constants[5] = 1.0f;
-                        constants[6] = 0.0f;
-                        constants[7] = 0.0f;
-                        constants[8] = 1.0f;
-                        constants[9] = 0.0f;
-                        constants[10] = 0.0f;
-                        constants[11] = 0.0f;
-                        constants[12] = 0.0f;
-                        constants[13] = 1.0f;
-                        constants[14] = 0.0f;
-                        constants[15] = 0.0f;
-                        constants[16] = 1.0f;
-                        constants[17] = 0.0f;
-                        constants[18] = 0.0f;
-                        constants[19] = 0.0f;
-                        constants[20] = 0.0f;
-                        constants[21] = 1.0f;
-                        constants[22] = 0.0f;
-                        constants[23] = 0.0f;
-                        constants[24] = 1.0f;
-                        constants[25] = 0.0f;
-                        constants[26] = 0.0f;
-                        constants[27] = 0.0f;
-                        constants[28] = 0.0f;
-                        constants[29] = 1.0f;
-                        constants[30] = 0.0f;
-                        constants[31] = 0.0f;
-                        D3DDevice_SetVertexShaderConstant(-78, constants, 8);
+                        s_stage_transform_4f7e0 transforms[4];
+                        transforms[0].rows[0].x = 1.0f;
+                        transforms[0].rows[0].y = 0.0f;
+                        transforms[0].rows[0].z = 0.0f;
+                        transforms[0].rows[0].w = 0.0f;
+                        transforms[0].rows[1].x = 0.0f;
+                        transforms[0].rows[1].y = 1.0f;
+                        transforms[0].rows[1].z = 0.0f;
+                        transforms[0].rows[1].w = 0.0f;
+                        transforms[1].rows[0].x = 1.0f;
+                        transforms[1].rows[0].y = 0.0f;
+                        transforms[1].rows[0].z = 0.0f;
+                        transforms[1].rows[0].w = 0.0f;
+                        transforms[1].rows[1].x = 0.0f;
+                        transforms[1].rows[1].y = 1.0f;
+                        transforms[1].rows[1].z = 0.0f;
+                        transforms[1].rows[1].w = 0.0f;
+                        transforms[2].rows[0].x = 1.0f;
+                        transforms[2].rows[0].y = 0.0f;
+                        transforms[2].rows[0].z = 0.0f;
+                        transforms[2].rows[0].w = 0.0f;
+                        transforms[2].rows[1].x = 0.0f;
+                        transforms[2].rows[1].y = 1.0f;
+                        transforms[2].rows[1].z = 0.0f;
+                        transforms[2].rows[1].w = 0.0f;
+                        transforms[3].rows[0].x = 1.0f;
+                        transforms[3].rows[0].y = 0.0f;
+                        transforms[3].rows[0].z = 0.0f;
+                        transforms[3].rows[0].w = 0.0f;
+                        transforms[3].rows[1].x = 0.0f;
+                        transforms[3].rows[1].y = 1.0f;
+                        transforms[3].rows[1].z = 0.0f;
+                        transforms[3].rows[1].w = 0.0f;
+                        D3DDevice_SetVertexShaderConstant(-78, transforms, 8);
                         real width = points[i].field_c > points[i].field_10 ? points[i].field_c : points[i].field_10;
                         function_484b0(&position, adjusted_depth, width * scale, points[i].field_10 * scale,
                             rotations[i].x, rotations[i].y, points[i].field_14);
@@ -7870,8 +7875,10 @@ bool __stdcall function_4f7e0(long tag, s_501e0 const *points, long count, long 
             }
             else
             {
-                real width = points[i].field_c > points[i].field_10 ? points[i].field_c : points[i].field_10;
-                function_480a0(&points[i].field_0, width, points[i].field_10,
+                real const &span = points[i].field_c;
+                real const &radius = points[i].field_10;
+                real width = span > radius ? span : radius;
+                function_480a0(&points[i].field_0, width, radius,
                     rotations[i].x, rotations[i].y, points[i].field_14);
             }
         }
