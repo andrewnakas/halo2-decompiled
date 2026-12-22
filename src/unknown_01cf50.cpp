@@ -5790,7 +5790,8 @@ void function_2d140(long tag, real const *weights, long columns, long rows, s_fi
                     long scaled_height = (long)(*(real const *)(entry + 0x58) * height_real > 64.0f ? *(real const *)(entry + 0x58) * height_real : 64.0f);
                     if (scaled_width * scaled_height > 76800)
                     {
-                        real scale = sqrtf(76800.0f / (target_width * target_height));
+                        real scale = 76800.0f / (target_width * target_height);
+                        scale = sqrtf(scale);
                         scaled_width = (long)(width_real * scale);
                         scaled_height = (long)(height_real * scale);
                         if (scaled_width < 64 || scaled_height < 64)
