@@ -1569,6 +1569,7 @@ bool function_1900a5(long index);
 // @retail 0x74aa0
 void function_074aa0(void)
 {
+	long i;
 	if (online_logon_connected())
 	{
 		for (long user_index = 0; user_index < 4; user_index++)
@@ -1591,7 +1592,7 @@ void function_074aa0(void)
 					{
 						group->owner = xuid;
 						group->team = properties.team;
-						for (long i = 0; i < 16; i++)
+						for (i = 0; i < 16; i++)
 							group->players[i].state = 0;
 					}
 					for (dword player = 0; player < 16; player++)
@@ -1612,7 +1613,7 @@ void function_074aa0(void)
 			}
 			if (!valid)
 			{
-				for (long i = 0; i < 16; i++)
+				for (i = 0; i < 16; i++)
 					group->players[i].state = 0;
 			}
 		}
@@ -1624,8 +1625,8 @@ void function_074aa0(void)
 		if (g_509450.read_state == 0 && g_47d8f4.count && (g_47d8f4.flags & 2) &&
 			(!g_509450.read_time || query_time_since(g_509450.read_time) > interval))
 		{
-			long record_count = 0;
-			long property_count = 0;
+			long record_count, property_count;
+			property_count = record_count = 0;
 			long now = query_time_get();
 			for (long group_index = 0; group_index < 5; group_index++)
 			{
@@ -1736,7 +1737,7 @@ void function_074aa0(void)
 									if (variant)
 									{
 										long received = 0;
-										for (long i = 0; i < g_509450.read_record_count; i++)
+										for (i = 0; i < g_509450.read_record_count; i++)
 										{
 											s_cache_property_record *record = &g_509450.read_records[i];
 											const XUID *identity = variant->type == 5 ? &group->team : &group->owner;
@@ -1844,7 +1845,7 @@ void function_074aa0(void)
 	else
 	{
 		for (long group_index = 0; group_index < 5; group_index++)
-			for (long i = 0; i < 16; i++)
+			for (i = 0; i < 16; i++)
 				g_509454[group_index].players[i].state = 0;
 		if (g_509450.read_state == 1)
 		{
