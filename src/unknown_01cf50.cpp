@@ -6253,8 +6253,8 @@ void __stdcall function_4e260(long tag, long context, long first, long second,
     byte *table = *(byte **)((byte *)g_4e0348 + 0x238);
     byte *references = *(byte **)((byte *)g_4e0350 + 0x37c);
     byte *record = *(byte **)(table + 0x1c) + ((handle >> 8) & 0x3fffff) * 24;
-    long model = *(long *)(references + (signed char)record[0] * 8 + 4);
-    byte *definition = g_4e3b44[model & 0xffff].bytes;
+    long *const &reference = (long *)(references + (signed char)record[0] * 8);
+    byte *definition = g_4e3b44[reference[1] & 0xffff].bytes;
     byte *block = *(byte **)(table + 0x14) + *(short *)(record + 6) * 0x2c;
     word const *indices = *(word **)(definition + 0x2c);
     if (function_12de70((s_geometry_block_info *)block, 3)
@@ -6278,8 +6278,9 @@ void __stdcall function_4e260(long tag, long context, long first, long second,
         for (long part = 0; part < *(short *)(record + 0xa); ++part)
         {
             long index = *(short *)(record + 8) + part;
+            if (index < 0) continue;
             byte *geometry = *(byte **)(block + 0x28);
-            if (index < 0 || index >= *(long *)geometry) continue;
+            if (index >= *(long *)geometry) continue;
             byte *vertex = *(byte **)(geometry + 4) + index * 24;
             dword packed = *(dword *)vertex;
             byte *group = *(byte **)(definition + 0x14) + (packed & 7) * 20;
@@ -6289,7 +6290,8 @@ void __stdcall function_4e260(long tag, long context, long first, long second,
             byte *draw = *(byte **)(definition + 0x1c) + variant * 8;
             if (*(word *)(draw + 6) <= 0) continue;
             vector3f decoded_vector;
-            vector3f packed_vector = *function_4dd70(&decoded_vector, *(dword *)(vertex + 0x10));
+            dword *packed_normal = (dword *)(vertex + 0x10);
+            vector3f packed_vector = *function_4dd70(&decoded_vector, *packed_normal);
             dword coordinates = *(dword *)(vertex + 4);
             point3f decoded_position;
             point3f position = *function_3f220(coordinates & 0x3ff, (coordinates >> 10) & 0x3ff, coordinates >> 20, &decoded_position);
