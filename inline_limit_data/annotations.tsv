@@ -1,0 +1,347 @@
+# may this annotation go? yes = every function it can affect (that matches in main) still matches in the build without any annotation
+file	line	kind	limit 71	limit 64	limit 64 + 44 helper edits	functions
+actor_behavior_x87.cpp	116	inline_depth	no	yes	yes	1b2e00
+ai.cpp	433	noinline 13e1a0	no	yes	yes	13e1a0 1409d0 1dfae0 1e110
+bipeds.cpp	3822	noinline e0d70	no	yes	yes	1d3fc0 1d43d0 1d6d00 e0d70
+bipeds.cpp	7452	noinline 10f8f0	no	yes	yes	10f8f0 264330 e40d0
+damage.cpp	4072	inline_depth	no	yes	yes	119280
+files.cpp	304	inline_depth	no	yes	yes	136d50
+fixed_hash_table.cpp	58	noinline 13e1a0	no	yes	yes	13e1a0 1409d0 1dfae0 1e110
+game_loop.cpp	551	inline_depth	no	no	no	138b30 138c10
+impacts.cpp	2897	inline_depth	no	yes	no	226f80
+network_voice.cpp	2846	inline_depth	no	no	no	57080
+network_voice.cpp	2858	inline_depth	no	no	no	57080
+online_session_search.cpp	899	inline_depth	no	no	yes	90880
+online_y_menu_recent_players_item.cpp	21	noinline 2b3923	no	no	no	2b3923 2b3a9d
+path.cpp	216	noinline 272740	no	yes	yes	270750 272740
+physical_memory_candidates.cpp	20	auto_inline	yes	yes	yes	13d320
+scenario_fog_clusters.cpp	60	inline_depth	no	yes	yes	12e960
+unit_animation_access.cpp	78	noinline 10f8f0	no	yes	yes	10f8f0 264330 e40d0
+unit_animation_access.cpp	258	noinline 10f3b0	no	yes	yes	10f3b0 e7020
+unit_object_type.cpp	3270	inline_depth	no	yes	yes	ce520
+unknown_0158f0.cpp	235	noinline 15b10	yes	yes	yes	15b10
+unknown_015d00.cpp	21	noinline 15d00	no	no	no	23ed30
+unknown_0167a0.cpp	314	noinline 169f0	no	yes	yes	12560 169f0
+unknown_0167a0.cpp	427	noinline 16a30	no	yes	yes	12560 16a30
+unknown_0167a0.cpp	459	noinline 16ae0	no	no	no	13bc00 16ae0 224550 2cbf0
+unknown_01cf50.cpp	295	noinline 15b10	yes	yes	yes	15b10
+unknown_01cf50.cpp	2122	noinline 13e1a0	no	yes	yes	13e1a0 1409d0 1dfae0 1e110
+unknown_01cf50.cpp	3725	noinline 12420	no	yes	yes	12190
+unknown_01cf50.cpp	4258	inline_depth	no	no	no	40890
+unknown_01cf50.cpp	4310	inline_depth	no	no	no	40890
+unknown_01cf50.cpp	6457	noinline 1ef70	yes	yes	yes	1ee50 1ee60 1ef70 35b90
+unknown_01cf50.cpp	7186	noinline 449e0	no	yes	yes	2cbf0 3fdf0 402b0 449e0 44ac0
+unknown_01cf50.cpp	7970	noinline 245c0	yes	yes	yes	13870 245c0
+unknown_01cf50.cpp	9540	inline_depth	no	no	no	13680
+unknown_01cf50.cpp	9792	noinline 1d3f0	no	yes	yes	12560
+unknown_01cf50.cpp	9793	noinline 169f0	no	yes	yes	12560 169f0
+unknown_01cf50.cpp	9794	noinline 16a30	no	yes	yes	12560 16a30
+unknown_020560.cpp	2771	noinline 1ef70	yes	yes	yes	1ee50 1ee60 1ef70 35b90
+unknown_020560.cpp	3493	inline_depth	no	no	no	214f0
+unknown_023540.cpp	1497	inline_depth	no	no	no	29080
+unknown_023540.cpp	1569	inline_depth	no	no	no	251b0
+unknown_023540.cpp	2218	noinline 245c0	yes	yes	yes	13870 245c0
+unknown_023540.cpp	2271	inline_depth	no	no	no	351a0
+unknown_023540.cpp	2274	inline_depth	no	no	no	351a0
+unknown_023540.cpp	2281	inline_depth	no	no	no	351a0
+unknown_023540.cpp	2725	inline_depth	no	no	no	29b00
+unknown_023540.cpp	2759	inline_depth	no	no	no	2a2f0
+unknown_023540.cpp	2784	inline_depth	no	no	no	2a2f0
+unknown_023540.cpp	2814	inline_depth	no	no	no	2a2f0
+unknown_023540.cpp	2880	inline_depth	no	no	no	2a2f0
+unknown_023540.cpp	2913	noinline 2b480	yes	yes	yes	2b480
+unknown_023540.cpp	3350	inline_depth	no	no	no	25e50
+unknown_023540.cpp	3486	inline_depth	no	no	no	26e50
+unknown_023540.cpp	3495	inline_depth	no	no	no	26e50
+unknown_023540.cpp	3542	inline_depth	no	no	no	26e50
+unknown_02b400.cpp	317	noinline 2b480	yes	yes	yes	2b480
+unknown_02cbf0.cpp	36	noinline 449e0	no	yes	yes	2cbf0 3fdf0 402b0 449e0 44ac0
+unknown_030290.cpp	291	noinline 30bf0	no	no	no	107ed0 109660 10b360 10cf80 10d710 119020 11d180 11d3b0 11d790 11f0d0 120220 12ad30
+unknown_0350e0.cpp	660	noinline 3eb70	no	yes	yes	175610 3eb70
+unknown_0350e0.cpp	5217	noinline 226d0	no	no	no	15d70 226d0 335e0
+unknown_0350e0.cpp	5218	noinline 335c0	no	no	no	335c0 335e0
+unknown_03bcb0.cpp	301	noinline 4cbb0	no	no	no	4cbb0 4cbf0 4de20 4dfa0 4e0d0
+unknown_03eb20.cpp	28	noinline 3eb20	no	no	no	174220 174420 1785c0 178bc0 179730 3eb20
+unknown_03f2b0.cpp	27	noinline 43990	no	yes	yes	17d690 43990
+unknown_03f2b0.cpp	444	inline_depth	no	no	no	44040
+unknown_03f2b0.cpp	473	inline_depth	no	no	no	44040
+unknown_03f2b0.cpp	730	noinline 449e0	no	yes	yes	2cbf0 3fdf0 402b0 449e0 44ac0
+unknown_03f2b0.cpp	1187	noinline 4c640	no	yes	yes	4c190 4c640
+unknown_03fdf0.cpp	143	noinline 449e0	no	yes	yes	2cbf0 3fdf0 402b0 449e0 44ac0
+unknown_043a40.cpp	88	inline_depth	no	no	no	43a40
+unknown_043a40.cpp	91	inline_depth	no	no	no	43a40
+unknown_043a40.cpp	110	inline_depth	no	no	no	43a40
+unknown_043a40.cpp	113	inline_depth	no	no	no	43a40
+unknown_043a40.cpp	116	inline_depth	no	no	no	43a40
+unknown_043a40.cpp	119	inline_depth	no	no	no	43a40
+unknown_043a40.cpp	135	inline_depth	no	no	no	43a40
+unknown_043a40.cpp	138	inline_depth	no	no	no	43a40
+unknown_043a40.cpp	141	inline_depth	no	no	no	43a40
+unknown_043a40.cpp	144	inline_depth	no	no	no	43a40
+unknown_043a40.cpp	159	inline_depth	no	no	no	43a40
+unknown_043a40.cpp	162	inline_depth	no	no	no	43a40
+unknown_043a40.cpp	165	inline_depth	no	no	no	43a40
+unknown_043a40.cpp	168	inline_depth	no	no	no	43a40
+unknown_043a40.cpp	188	inline_depth	no	no	no	43a40
+unknown_043a40.cpp	191	inline_depth	no	no	no	43a40
+unknown_043a40.cpp	194	inline_depth	no	no	no	43a40
+unknown_043a40.cpp	197	inline_depth	no	no	no	43a40
+unknown_043a40.cpp	209	inline_depth	no	no	no	43a40
+unknown_043a40.cpp	216	inline_depth	no	no	no	43a40
+unknown_043a40.cpp	220	inline_depth	no	no	no	43a40
+unknown_043a40.cpp	224	inline_depth	no	no	no	43a40
+unknown_043a40.cpp	230	inline_depth	no	no	no	43a40
+unknown_0494b0.cpp	87	auto_inline	yes	yes	yes	48010
+unknown_054fe0.cpp	1540	inline_depth	no	yes	yes	66050
+unknown_058dd0.cpp	461	inline_depth	no	yes	yes	72900
+unknown_058dd0.cpp	526	inline_depth	no	yes	yes	70ad0
+unknown_058dd0.cpp	673	inline_depth	no	yes	yes	6f050
+unknown_058dd0.cpp	950	inline_depth	no	yes	yes	6dcc0
+unknown_058dd0.cpp	1366	inline_depth	no	no	no	72950
+unknown_058dd0.cpp	1389	inline_depth	no	no	no	70b70
+unknown_059ad0.cpp	1129	inline_depth	no	yes	yes	5afc0
+unknown_059ad0.cpp	1851	inline_depth	no	no	yes	5f7c0
+unknown_059ad0.cpp	2150	inline_depth	no	yes	yes	61450
+unknown_059ad0.cpp	3548	inline_depth	no	no	yes	5e3f0
+unknown_059ad0.cpp	4246	inline_depth	no	yes	yes	5e7f0
+unknown_067e10.cpp	162	inline_depth	no	yes	yes	694c0
+unknown_067e10.cpp	2123	noinline ab9f0	no	yes	yes	69110 ab960 ab9f0
+unknown_067e10.cpp	2245	inline_depth	no	yes	yes	683a0
+unknown_070ea0.cpp	64	inline_depth	no	no	no	70ea0
+unknown_071e00.cpp	93	inline_depth	no	no	no	71d70
+unknown_072db0.cpp	162	inline_depth	no	yes	yes	72e40
+unknown_072db0.cpp	1101	inline_depth	no	yes	yes	73040
+unknown_072db0.cpp	1150	inline_depth	no	yes	yes	73530
+unknown_072db0.cpp	1378	inline_depth	no	yes	yes	741f0
+unknown_07a9a0.cpp	143	noinline 7acc0	no	no	yes	783d0 785d0 7acc0
+unknown_0805e0.cpp	709	inline_depth	no	yes	yes	80330
+unknown_082a40.cpp	14	noinline 82a40	no	yes	yes	82a40 979b0
+unknown_083a40.cpp	411	auto_inline	yes	yes	yes	83510
+unknown_096ed0.cpp	188	noinline 98480	no	yes	yes	86ad0 98480
+unknown_096ed0.cpp	212	noinline 99640	yes	yes	yes	99640 9dfc0 a0e50
+unknown_09a9f0.cpp	19	noinline bb7b0	no	yes	yes	a5b40 bb7b0
+unknown_09a9f0.cpp	1845	noinline 99640	yes	yes	yes	99640 9dfc0 a0e50
+unknown_09a9f0.cpp	2039	noinline 122c10	no	no	no	122c10 9c610 9cca0 9d950 9f880 9ffa0 a17d0 a1a80 a1df0 a5bd0
+unknown_09a9f0.cpp	2124	noinline a0640	no	yes	yes	a0520 a0640 a26d0
+unknown_09b910.cpp	986	noinline 122c10	no	no	no	122c10 9c610 9cca0 9d950 9f880 9ffa0 a17d0 a1a80 a1df0 a5bd0
+unknown_09b910.cpp	1270	noinline 122c10	no	no	no	122c10 9c610 9cca0 9d950 9f880 9ffa0 a17d0 a1a80 a1df0 a5bd0
+unknown_09c610.cpp	9	noinline 122c10	no	no	no	122c10 9c610 9cca0 9d950 9f880 9ffa0 a17d0 a1a80 a1df0 a5bd0
+unknown_09dd70.cpp	330	noinline 99640	yes	yes	yes	99640 9dfc0 a0e50
+unknown_09dd70.cpp	445	noinline 122c10	no	no	no	122c10 9c610 9cca0 9d950 9f880 9ffa0 a17d0 a1a80 a1df0 a5bd0
+unknown_0a0190.cpp	19	noinline a0200	no	yes	yes	143120 a0200 a74c0
+unknown_0a0190.cpp	79	noinline ab9f0	no	yes	yes	69110 ab960 ab9f0
+unknown_0a1df0.cpp	14	noinline 122c10	no	no	no	122c10 9c610 9cca0 9d950 9f880 9ffa0 a17d0 a1a80 a1df0 a5bd0
+unknown_0a58d0.cpp	14	noinline 122c10	no	no	no	122c10 9c610 9cca0 9d950 9f880 9ffa0 a17d0 a1a80 a1df0 a5bd0
+unknown_0a58d0.cpp	44	noinline 122c10	no	no	no	122c10 9c610 9cca0 9d950 9f880 9ffa0 a17d0 a1a80 a1df0 a5bd0
+unknown_0a58d0.cpp	224	noinline a5980	no	no	no	828b0 82ac0 a5980 a7d50 b5a70 b5ba0
+unknown_0a58d0.cpp	580	noinline a76b0	no	no	no	a6430 a76b0 a7d50 a8c10 a8cf0 a8dd0 a8f10 a8f80 a9030 a90e0 a9120 a9180
+unknown_0a74c0.cpp	9	noinline a0200	no	yes	yes	143120 a0200 a74c0
+unknown_0a76b0.cpp	2058	noinline edfa0	no	yes	yes	c98a0 e9690 e9780 ecf30 ede60 edfa0 edff0
+unknown_0a76b0.cpp	2059	noinline ba3d0	no	yes	yes	11b520 11b710 b7b40 ba3d0 e9780 ea1f0
+unknown_0a76b0.cpp	2112	noinline e9780	no	yes	yes	e9780 e9830 e9a20
+unknown_0a76b0.cpp	3338	noinline f5dc0	no	yes	yes	151430 1b9890 1b99d0 1bba70 1bda60 2a60f0 eb5d0 f5dc0
+unknown_0aa8e0.cpp	49	noinline ab9f0	no	yes	yes	69110 ab960 ab9f0
+unknown_0b3570.cpp	67	noinline b31b0	no	no	no	8dd70 b31b0 b3670
+unknown_0b3570.cpp	207	noinline b3670	no	no	no	8dd70 b35a0 b35d0 b3670
+unknown_0b4da0.cpp	188	noinline b5000	no	no	no	b5000 b6000
+unknown_0b66c0.cpp	82	noinline b67a0	no	no	no	109a00 1ed4a0 22a110 b67a0 cc460 ec4f0
+unknown_0b7740.cpp	41	noinline 1420f0	no	yes	yes	107ed0 10d710 112e20 11c380 1420f0 14e200 165f16 16c110 16cfa0 16d9c0 23bd70 270240
+unknown_0b8ca0.cpp	128	noinline b9890	no	yes	yes	b8460 b9890 b9a90
+unknown_0b8ca0.cpp	230	noinline b9b90	no	no	no	109400 10a1b0 10a660 10b010 10c850 119020 119c10 11b520 14e200 159ac0 15aad0 1c5690
+unknown_0b8ca0.cpp	411	noinline b7300	no	no	no	10cd50 14ee20 b6df0 b7300 b8460 b8600 b8ee0 b93b0 d52b0
+unknown_0b8ca0.cpp	496	noinline b9a50	no	yes	yes	10a660 11b520 14ee20 19cf20 29ffb0 b9a50 eb7e0 ee090
+unknown_0b8ca0.cpp	1319	noinline 1420f0	no	yes	yes	107ed0 10d710 112e20 11c380 1420f0 14e200 165f16 16c110 16cfa0 16d9c0 23bd70 270240
+unknown_0bad50.cpp	62	noinline ba3d0	no	yes	yes	11b520 11b710 b7b40 ba3d0 e9780 ea1f0
+unknown_0bad50.cpp	225	noinline bad50	no	no	yes	1794e0 3dd10 41980 42cf0 bad50 c0c80
+unknown_0bad50.cpp	324	noinline baf40	no	no	no	14df40 17a380 1a4900 1af5c0 1b0400 1bb570 1c89b0 1c9c80 1caa10 1e3b60 204010 264b50
+unknown_0bad50.cpp	343	noinline baf80	no	no	no	118b80 138ab0 14e0f0 14e200 159690 16640f 1794e0 17b5d0 1a4c00 1c0670 1c35f0 1c4c50
+unknown_0bb760.cpp	199	noinline bb7b0	no	yes	yes	a5b40 bb7b0
+unknown_0bfd20.cpp	98	noinline bfe60	no	no	no	1132f0 1b0110 1b73b0 1b8d80 1bb570 1bbf40 1bc420 1bc4f0 1c89b0 1df560 1df5d0 1df640
+unknown_0bfd20.cpp	110	noinline bfe80	yes	yes	yes	bfe80
+unknown_0bfd20.cpp	111	noinline bfed0	yes	yes	yes	bfed0
+unknown_0bffa0.cpp	48	noinline c0040	no	yes	yes	b69d0 c0040
+unknown_0bffa0.cpp	293	noinline c3110	no	no	no	132220 132a30 c3110
+unknown_0bffa0.cpp	517	inline_depth	no	yes	yes	c0b00
+unknown_0bffa0.cpp	1875	noinline c3220	no	no	no	bef30 c0c80 c3220
+unknown_0e4050.cpp	48	noinline 12aff0	no	no	no	12a810 12ac20 12ad30 12aff0 192d70 219f80 21e230 21ece0 2211e0 2aeb20 2aefe0 2af450
+unknown_10f1e0.cpp	1347	noinline 113e90	no	yes	yes	113e90 e7110 e7440 e7fb0 e8510 e8720 e8c10 e8d10 e92e0 e9690 e9780 eb090
+unknown_10f1e0.cpp	2429	noinline 16f3a0	no	no	no	1132f0 1396c7 153d10 16f3a0 176210 23de50
+unknown_118e80.cpp	107	noinline 118fe0	yes	yes	yes	118fe0 28e320
+unknown_118e80.cpp	118	noinline 119bc0	no	yes	yes	118700 119bc0
+unknown_118e80.cpp	142	noinline 118f90	no	yes	yes	118510 118700 118f90 28f600
+unknown_11a4d0.cpp	593	inline_depth	no	yes	yes	11b0c0
+unknown_11c050.cpp	94	noinline 11c120	no	no	no	102540 11c120 178020 17a380 2285d0 25ccd0 e4d90
+unknown_120850.cpp	8	noinline 120850	no	yes	yes	11e800 120850 14a370 173910 17d9a0 1edf50 1fa3a0 244de0 245270
+unknown_122870.cpp	281	noinline 122c10	no	no	no	122c10 9c610 9cca0 9d950 9f880 9ffa0 a17d0 a1a80 a1df0 a5bd0
+unknown_124f90.cpp	1495	inline_depth	no	yes	yes	12ac20
+unknown_124f90.cpp	1559	inline_depth	no	yes	yes	127390
+unknown_124f90.cpp	1580	noinline 127320	no	no	no	126400 1264c0 127320 128020 1282d0 128700 1293f0 1295e0 21b0e0 21c190
+unknown_124f90.cpp	2542	inline_depth	yes	yes	yes	126000
+unknown_124f90.cpp	2755	inline_depth	no	yes	yes	125a90
+unknown_124f90.cpp	3041	inline_depth	no	no	no	128020
+unknown_124f90.cpp	3061	inline_depth	no	no	no	128020
+unknown_124f90.cpp	3090	inline_depth	no	no	no	128020
+unknown_124f90.cpp	3383	inline_depth	no	yes	yes	129aa0
+unknown_124f90.cpp	3640	inline_depth	no	no	no	128ca0
+unknown_12a1b0.cpp	354	inline_depth	no	no	no	21a100
+unknown_12a1b0.cpp	1948	noinline 127320	no	no	no	126400 1264c0 127320 128020 1282d0 128700 1293f0 1295e0 21b0e0 21c190
+unknown_12b690.cpp	53	inline_depth	yes	yes	yes	12b690
+unknown_12bd40.cpp	101	inline_depth	no	no	no	12bbd0
+unknown_12bd40.cpp	105	inline_depth	no	no	no	12bbd0
+unknown_12bd40.cpp	113	inline_depth	no	no	no	12bbd0
+unknown_12bd40.cpp	120	inline_depth	no	no	no	12bbd0
+unknown_12bd40.cpp	130	inline_depth	no	no	no	12bbd0
+unknown_12bd40.cpp	136	inline_depth	no	no	no	12bbd0
+unknown_12be90.cpp	59	noinline 12ba90	no	no	no	12b450 12ba90
+unknown_12fea0.cpp	75	inline_depth	yes	yes	yes	12fea0
+unknown_131c20.cpp	60	noinline 131d60	no	yes	yes	131d60 c0c80
+unknown_133790.cpp	114	inline_depth	yes	yes	yes	133720
+unknown_136490.cpp	156	noinline 1366d0	no	no	no	1366d0 23e340
+unknown_13927e.cpp	12	noinline 13927e	no	yes	yes	13927e 162550 200462 24da7d 2bf8d0
+unknown_13954b.cpp	84	inline_depth	yes	yes	yes	13954b
+unknown_1406b0.cpp	44	noinline 13e1a0	no	yes	yes	13e1a0 1409d0 1dfae0 1e110
+unknown_141590.cpp	608	noinline a0200	no	yes	yes	143120 a0200 a74c0
+unknown_1428b0.cpp	96	noinline 143070	no	no	no	143070 156b60 247470 247950
+unknown_1469f0.cpp	8	noinline 1469f0	no	no	no	13aa27 13b306 1469f0 15ce70 166d75 1685a6 17a8a0 1a22b4 1aa0d0 1ab4b0 1bf0f0 1c04f0
+unknown_14b560.cpp	655	noinline 14de10	no	yes	yes	1391ed 14de10 219ed0 240820
+unknown_14b560.cpp	841	inline_depth	no	yes	yes	14df40
+unknown_14b560.cpp	3946	noinline 2259f0	no	no	no	14d3a0 1e6fe0 2259f0
+unknown_14e0f0.cpp	96	noinline 1420f0	no	yes	yes	107ed0 10d710 112e20 11c380 1420f0 14e200 165f16 16c110 16cfa0 16d9c0 23bd70 270240
+unknown_1502e0.cpp	283	noinline 1518f0	no	yes	yes	1518f0 151c10 151c90 19188c
+unknown_1502e0.cpp	834	noinline f5dc0	no	yes	yes	151430 1b9890 1b99d0 1bba70 1bda60 2a60f0 eb5d0 f5dc0
+unknown_1502e0.cpp	1686	inline_depth	no	no	no	151940
+unknown_153950.cpp	834	noinline 16f3a0	no	no	no	1132f0 1396c7 153d10 16f3a0 176210 23de50
+unknown_155760.cpp	524	noinline 16f190	no	no	no	1554b0 16f190
+unknown_155760.cpp	526	noinline 155d80	no	no	no	1554b0 155d80
+unknown_157450.cpp	2368	noinline 159130	no	yes	yes	159130 15f3a0 1603f0 19e1c0 232d77
+unknown_157450.cpp	4928	noinline 15cba0	no	no	no	158530 15cba0 24e490
+unknown_15b2f0.cpp	21	noinline 15b2f0	no	yes	yes	15b2f0 15ba90 15bb20 15ce70 15dd40 1603f0 2403b0 2beee0
+unknown_15c150.cpp	86	inline_depth	no	yes	yes	15c150
+unknown_163080.cpp	16	noinline 163080	no	no	no	163080 175fa0
+unknown_166244.cpp	52	noinline 166283	no	no	no	166283 175fa0
+unknown_1689b0.cpp	1108	noinline 16a040	no	no	no	16a040 1c8df0 24da18 24e59f cf040
+unknown_16e290.cpp	79	noinline 16e290	no	yes	yes	16e290 d1d70
+unknown_16e290.cpp	250	inline_depth	no	yes	yes	16f120
+unknown_16e290.cpp	1253	noinline 16f190	no	no	no	1554b0 16f190
+unknown_16f3a0.cpp	8	noinline 16f3a0	no	no	no	1132f0 1396c7 153d10 16f3a0 176210 23de50
+unknown_170d70.cpp	182	noinline 170c00	no	yes	yes	170bb0 170c00
+unknown_170d70.cpp	193	noinline 170bb0	yes	yes	yes	16fe90 170bb0
+unknown_170d70.cpp	442	noinline 173b00	no	yes	yes	172840 173130 173b00
+unknown_175bd0.cpp	165	noinline 11c050	no	no	no	11c050 179730
+unknown_175bd0.cpp	166	noinline 11c080	no	no	no	11c080 179730
+unknown_175bd0.cpp	175	noinline 163080	no	no	no	163080 175fa0
+unknown_175bd0.cpp	177	noinline 166283	no	no	no	166283 175fa0
+unknown_175bd0.cpp	178	noinline 16f3a0	no	no	no	1132f0 1396c7 153d10 16f3a0 176210 23de50
+unknown_175bd0.cpp	324	noinline 17b270	yes	yes	yes	178eb0 17b270
+unknown_175bd0.cpp	327	noinline 1794a0	yes	yes	yes	1794a0 1794e0
+unknown_175bd0.cpp	340	noinline 179850	no	no	no	175fa0 179850
+unknown_175bd0.cpp	906	noinline 177c20	no	no	no	177c20 1782a0 1792b0
+unknown_175bd0.cpp	1224	noinline 17aec0	no	no	no	1778d0 179880 179e80 179fb0 17a380 17aec0 17af30 17b2d0 17b490
+unknown_175bd0.cpp	1252	noinline 17af80	no	yes	yes	174990 17af80
+unknown_175bd0.cpp	2056	inline_depth	no	no	no	1792b0
+unknown_17b850.cpp	475	noinline 17bef0	no	no	yes	17bef0 17c0e0 17c540
+unknown_17ca10.cpp	666	noinline 17c900	no	yes	yes	13b390 1546f0 17c900 2ba100 f87f0
+unknown_17d2a0.cpp	69	noinline 43990	no	yes	yes	17d690 43990
+unknown_187df0.cpp	33	inline_depth	no	yes	yes	187df0
+unknown_189010.cpp	947	inline_depth	no	yes	yes	1897c0
+unknown_18a2f0.cpp	286	auto_inline	yes	yes	yes	18a5a0
+unknown_18c060.cpp	62	inline_depth	no	yes	yes	18c060
+unknown_18c250.cpp	294	inline_depth	yes	yes	yes	18c630
+unknown_18c250.cpp	501	inline_depth	yes	yes	yes	18c720
+unknown_18c250.cpp	548	inline_depth	no	yes	yes	18bf90
+unknown_18e700.cpp	67	inline_depth	yes	yes	yes	18f000
+unknown_18e700.cpp	96	inline_depth	no	yes	yes	18efa0
+unknown_18e700.cpp	117	inline_depth	no	yes	yes	18e8b0
+unknown_18e700.cpp	155	inline_depth	yes	yes	yes	18e700
+unknown_18e700.cpp	176	inline_depth	yes	yes	yes	18e810
+unknown_18e960.cpp	50	inline_depth	yes	yes	yes	18e960
+unknown_18eaa0.cpp	30	inline_depth	no	no	no	18eaa0
+unknown_18ec20.cpp	96	inline_depth	no	yes	yes	18ed00
+unknown_18ec20.cpp	145	inline_depth	no	yes	yes	18edb0
+unknown_18ec20.cpp	266	inline_depth	yes	yes	yes	18f1c0
+unknown_1932c0.cpp	311	noinline 1934f0	no	no	no	192db0 192df0 192e60 1934f0 1940d0 1943d0 1944c0 194540 1945c0 194610 65530 73a10
+unknown_199560.cpp	11	noinline 199560	no	no	no	194260 199560 199740 8c790
+unknown_199740.cpp	11	noinline 199560	no	no	no	194260 199560 199740 8c790
+unknown_19d220.cpp	12	noinline 19d220	no	no	no	1489b5 193010 19a864 19d220 212f40
+unknown_1a08d0.cpp	223	inline_depth	no	yes	yes	1a0da0
+unknown_1a58b0.cpp	2251	inline_depth	no	yes	yes	1a4c00
+unknown_1a83b0.cpp	190	inline_depth	no	yes	yes	1a94b0
+unknown_1a83b0.cpp	497	inline_depth	no	no	no	1a8a10
+unknown_1a8c30.cpp	21	inline_depth	no	no	no	1a8c30
+unknown_1a9760.cpp	11	inline_depth	no	no	no	1a9760
+unknown_1aff10.cpp	25	inline_depth	yes	yes	yes	1aff10
+unknown_1b0020.cpp	192	inline_depth	yes	yes	yes	1b0020
+unknown_1b3590.cpp	733	inline_depth	no	yes	yes	1b4560
+unknown_1b4680.cpp	117	inline_depth	no	yes	yes	1b4680
+unknown_1b4680.cpp	217	inline_depth	no	no	no	1b47b0
+unknown_1b4680.cpp	252	inline_depth	no	no	no	1b47b0
+unknown_1b4680.cpp	267	inline_depth	no	no	no	1b47b0
+unknown_1b4680.cpp	361	inline_depth	no	yes	yes	1b4d10
+unknown_1b7920.cpp	104	inline_depth	no	yes	yes	1b7b90
+unknown_1b8c80.cpp	1730	noinline f5dc0	no	yes	yes	151430 1b9890 1b99d0 1bba70 1bda60 2a60f0 eb5d0 f5dc0
+unknown_1bba20.cpp	185	noinline f5dc0	no	yes	yes	151430 1b9890 1b99d0 1bba70 1bda60 2a60f0 eb5d0 f5dc0
+unknown_1bd3b0.cpp	58	noinline f5dc0	no	yes	yes	151430 1b9890 1b99d0 1bba70 1bda60 2a60f0 eb5d0 f5dc0
+unknown_1c25a0.cpp	688	inline_depth	no	yes	yes	1c35f0
+unknown_1d5120.cpp	11	noinline 1d4360	no	yes	yes	1d3fc0 1d4360 1d56f0 1fc350 bc5e0
+unknown_1d5120.cpp	33	noinline 1d56f0	no	yes	yes	1cf120 1d56f0
+unknown_1d6b80.cpp	20	inline_depth	no	yes	yes	1d6b80
+unknown_1d7400.cpp	97	inline_depth	no	yes	yes	1d7400
+unknown_1d7400.cpp	122	inline_depth	no	yes	yes	1d7400
+unknown_1d9240.cpp	138	noinline 1d9670	yes	yes	yes	1d9370 1d9670
+unknown_1dee80.cpp	145	inline_depth	no	yes	yes	1deed0
+unknown_1e1f20.cpp	472	inline_depth	no	yes	yes	1e23c0
+unknown_1e3920.cpp	314	inline_depth	no	yes	yes	1e1e50
+unknown_1e3920.cpp	2150	noinline 1e2990	no	yes	no	1c84a0 1c88c0 1e2990
+unknown_1fb7e0.cpp	24	noinline 1fb7e0	no	no	no	1a8c30 1aa750 1acda0 1acfd0 1ae440 1aea20 1afb30 1b23c0 1b2630 1b3880 1b3c60 1b3f60
+unknown_1ff010.cpp	288	inline_depth	no	yes	yes	1ff7d0
+unknown_2003a0.cpp	1233	inline_depth	no	yes	yes	2009d0
+unknown_2003a0.cpp	2008	inline_depth	no	yes	yes	203bf0
+unknown_2003a0.cpp	2059	inline_depth	no	yes	yes	203360
+unknown_2003a0.cpp	2135	inline_depth	no	yes	yes	203d70
+unknown_202e30.cpp	9	inline_depth	no	yes	yes	202e30
+unknown_20b3c0.cpp	195	inline_depth	no	yes	yes	20b5c0
+unknown_20b450.cpp	25	inline_depth	no	yes	yes	20b450
+unknown_20ba60.cpp	48	noinline 20f040	no	no	yes	20d0c0 20d8c0 20f040 20f1a0 20f2d0 20fd50 20fec0 20ff50 26b900 26bc60
+unknown_20f2d0.cpp	17	noinline 20f040	no	no	yes	20d0c0 20d8c0 20f040 20f1a0 20f2d0 20fd50 20fec0 20ff50 26b900 26bc60
+unknown_20f8b0.cpp	51	noinline 20f040	no	no	yes	20d0c0 20d8c0 20f040 20f1a0 20f2d0 20fd50 20fec0 20ff50 26b900 26bc60
+unknown_20fe20.cpp	104	noinline 20f040	no	no	yes	20d0c0 20d8c0 20f040 20f1a0 20f2d0 20fd50 20fec0 20ff50 26b900 26bc60
+unknown_20fe20.cpp	755	inline_depth	yes	yes	yes	2104b0
+unknown_20fe20.cpp	1584	inline_depth	yes	yes	yes	2105b0
+unknown_213760.cpp	1281	inline_depth	yes	yes	yes	2133a1
+unknown_216b60.cpp	73	noinline 217480	no	no	no	217480 2ad020
+unknown_217c20.cpp	31	inline_depth	no	yes	yes	217bc0
+unknown_218c60.cpp	90	inline_depth	yes	yes	yes	218d30
+unknown_21d110.cpp	898	inline_depth	no	yes	yes	21db30
+unknown_21dda0.cpp	129	inline_depth	yes	yes	yes	21e1d0
+unknown_234c64.cpp	40	noinline 235756	yes	yes	yes	234f8c 235756
+unknown_236299.cpp	106	noinline 23625d	yes	yes	yes	22f672 23625d 25329b 2b01eb 2b1111 2c4ea0 2c9928
+unknown_23d970.cpp	22	noinline 1366d0	no	no	no	1366d0 23e340
+unknown_23d970.cpp	523	noinline 16f3a0	no	no	no	1132f0 1396c7 153d10 16f3a0 176210 23de50
+unknown_23d970.cpp	819	noinline 23ecd0	no	no	no	157020 23ea80 23ecd0
+unknown_2420a0.cpp	1698	inline_depth	no	yes	yes	242660
+unknown_245850.cpp	31	inline_depth	no	yes	yes	245850
+unknown_246f10.cpp	73	inline_depth	no	no	no	246fa0
+unknown_248340.cpp	63	noinline 246c60	no	yes	yes	16e2c0 2122b0 246c60
+unknown_250155.cpp	3297	inline_depth	no	no	no	253339
+unknown_2523e3.cpp	45	inline_depth	no	no	no	252554
+unknown_254200.cpp	71	noinline 254200	yes	yes	yes	1a2823 254200
+unknown_256260.cpp	149	inline_depth	no	yes	yes	256300
+unknown_257d00.cpp	1169	inline_depth	yes	yes	yes	259ec0
+unknown_25d690.cpp	523	inline_depth	no	yes	yes	25d420
+unknown_25d690.cpp	689	noinline 25d9b0	no	yes	yes	1a9ec0 1aab50 1abbc0 1acfd0 1b6f80 1b7e40 25d9b0 265d30
+unknown_25fc30.cpp	1111	inline_depth	no	yes	yes	25f290
+unknown_261280.cpp	14	noinline 260160	yes	yes	yes	260160 261280
+unknown_261280.cpp	1111	inline_depth	no	yes	yes	261510
+unknown_262a90.cpp	15	noinline 262a90	no	yes	yes	1f8780 262a90 29e730
+unknown_264330.cpp	29	noinline 10f8f0	no	yes	yes	10f8f0 264330 e40d0
+unknown_265cb0.cpp	1038	inline_depth	no	yes	yes	2684f0
+unknown_265cb0.cpp	1910	inline_depth	no	yes	yes	264210
+unknown_26b230.cpp	33	noinline 268c90	yes	yes	yes	268840 268c90
+unknown_26b230.cpp	38	noinline 268840	no	yes	yes	2011f0 268510 268840
+unknown_272af0.cpp	25	auto_inline	yes	yes	yes	272af0
+unknown_279d80.cpp	257	inline_depth	yes	yes	yes	279d40
+unknown_29f5b0.cpp	5859	noinline f5dc0	no	yes	yes	151430 1b9890 1b99d0 1bba70 1bda60 2a60f0 eb5d0 f5dc0
+unknown_2b116a.cpp	486	noinline 2b3923	no	no	no	2b3923 2b3a9d
+unknown_2bc1b0.cpp	41	noinline 2bc1b0	no	yes	yes	2bc1b0 2bc1f0 2bc340 2bd020
+unknown_ba8c0.cpp	13	inline_depth	yes	yes	yes	ba8c0
+weapons.cpp	1204	noinline 103a60	no	yes	yes	103a60 fdfb0

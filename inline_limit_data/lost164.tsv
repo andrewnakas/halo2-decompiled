@@ -1,0 +1,166 @@
+# functions that main r1606 matches at limit 71 and build M74 (limit 64, sources unchanged) does not; flips = sites with a final cost of 64..70
+function	score at 64	class	flips	via	score in P1	score in P2
+1f5c0	333	b helper that main wrote (no copy in retail)	font_render_entry_clear in function_1f5c0: cost 46 f 0.25 final 65		333	333
+23690	533	b retail function 1..6 units too dear, or its site too cold	function_0235a0 in function_23690: cost 58 f 0.391 final 70		533	533
+32ce0	335	c library function (stand-in text, not upstream source)	D3DDevice_SetVertexData2f in function_32ce0: cost 49 f 0.25 final 70; D3DDevice_SetVertexData2f in function_32ce0: cost 49 f 0.25 final 70; D3DDevice_SetVertexData2f in function_32ce0: cost 49 f 0.25 final 70		335	335
+3eec0	347	b helper that main wrote (no copy in retail)	vector3f_rotate_into_axes in function_3eec0: cost 37 f 0.156 final 65		0	0
+42cf0	666	b helper that main wrote (no copy in retail)	normalize3d in function_42cf0: cost 63 f 0.625 final 68; normalize3d in function_42cf0: cost 63 f 0.625 final 68		0	0
+46230	182	c other: no flip found in the trace			182	182
+467c0	108	c other: no flip found in the trace			108	108
+4b5d0	367	c other: no flip found in the trace		calls 4bcc0, which changed	124	124
+4bcc0	284	b helper that main wrote (no copy in retail)	cached_level_4c450 in function_4c450: cost 68 f 1.0 final 68	calls 4c450, which changed	0	0
+4c450	112	b helper that main wrote (no copy in retail)	cached_level_4c450 in function_4c450: cost 68 f 1.0 final 68		0	0
+508d0	427	c other: no flip found in the trace		calls 1765e0, which changed	0	0
+54030	13	c other: no flip found in the trace		calls 54410, which changed	13	13
+54410	16	c library function (stand-in text, not upstream source)	RegisterRemoteTalker in voice_xhv_set_remote_talker: cost 33 f 0.125 final 66; UnregisterRemoteTalker in voice_xhv_set_remote_talker: cost 33 f 0.125 final 66	calls 55330, which changed	16	16
+54990	5	b helper that main wrote (no copy in retail)	voice_channel_get_bandwidth in voice_channels_get_bandwidth: cost 61 f 0.625 final 66	calls 56220, which changed	0	0
+55330	48	c library function (stand-in text, not upstream source)	RegisterRemoteTalker in voice_xhv_set_remote_talker: cost 33 f 0.125 final 66; UnregisterRemoteTalker in voice_xhv_set_remote_talker: cost 33 f 0.125 final 66		48	48
+56220	312	b helper that main wrote (no copy in retail)	voice_channel_get_bandwidth in voice_channels_get_bandwidth: cost 61 f 0.625 final 66		0	0
+5e030	1	c other: no flip found in the trace		calls 5f7c0, which changed	0	0
+5e3f0	1	c other: no flip found in the trace		calls 5f6a0, which changed	0	0
+5f6a0	1	c other: no flip found in the trace		calls 7ab60, which changed	0	0
+5f7c0	1	c other: no flip found in the trace		calls 5f6a0, which changed	0	0
+685f0	15	c other: no flip found in the trace		calls 87d00, which changed	0	0
+68e20	88	c other: no flip found in the trace		calls 6b040, which changed	88	88
+693a0	41	b retail function 1..6 units too dear, or its site too cold	release_buffer in detach: cost 49 f 0.25 final 70	calls 85600, which changed	41	41
+6b040	6	c other: no flip found in the trace		calls 693a0, which changed	6	6
+6b730	71	b retail function 1..6 units too dear, or its site too cold	online_task_new in online_task_new_if_logged_on: cost 56 f 0.5 final 64		71	71
+6c8b0	212	b helper that main wrote (no copy in retail)	online_task_try_get in function_6c8b0: cost 61 f 0.625 final 66		0	0
+6d4c0	353	b helper that main wrote (no copy in retail)	network_session_time_since in function_6d4c0: cost 30 f 0.098 final 69		0	0
+75fc0	408	b helper that main wrote (no copy in retail)	is_behind in connection_v05: cost 33 f 0.125 final 66		0	0
+783d0	1	c other: no flip found in the trace		calls 7acc0, which changed	0	0
+784a0	110	b retail function whose cost depends on the spelling (0x7af40)	function_7af40 in network_observer_channel_forget_address: cost 65 f 1.0 final 65		0	0
+78580	63	b retail function whose cost depends on the spelling (0x7af40)	function_7af40 in network_observer_channel_connect_status: cost 65 f 1.0 final 65		0	0
+785d0	7	c other: no flip found in the trace		calls 7acf0, which changed	0	0
+7ab60	25	b retail function whose cost depends on the spelling (0x7af40)	function_7af40 in function_07aec0: cost 65 f 1.0 final 65	calls 7aec0, which changed	0	0
+7acc0	66	b retail function whose cost depends on the spelling (0x7af40)	function_7af40 in function_07aec0: cost 65 f 1.0 final 65	calls 7aec0, which changed	0	0
+7acf0	73	b retail function whose cost depends on the spelling (0x7af40)	function_7af40 in function_07aec0: cost 65 f 1.0 final 65	calls 7aec0, which changed	0	0
+7aec0	90	b retail function whose cost depends on the spelling (0x7af40)	function_7af40 in function_07aec0: cost 65 f 1.0 final 65		0	0
+7ca70	184	b helper that main wrote (no copy in retail)	read_word_string in function_07ca70: cost 66 f 1.0 final 66		0	0
+7f410	124	b helper that main wrote (no copy in retail)	observer_pin_rate in function_7f410: cost 85 f 2.625 final 67		0	0
+843f0	71	b retail function 1..6 units too dear, or its site too cold	release_buffer in detach: cost 49 f 0.25 final 70	calls 85600, which changed	71	71
+85140	307	b helper that main wrote (no copy in retail)	data_next_absolute_index_inlined in data_iterator_next_inlined: cost 82 f 2.739 final 64		0	307
+85600	43	b retail function 1..6 units too dear, or its site too cold	release_buffer in detach: cost 49 f 0.25 final 70		43	43
+86f90	248	b helper that main wrote (no copy in retail)	stream_write_bit in function_86f90: cost 59 f 0.469 final 68		0	0
+87930	164	b helper that main wrote (no copy in retail)	stream_write_bit in function_87930: cost 59 f 0.5 final 67		0	0
+87d00	184	b helper that main wrote (no copy in retail)	stream_write_bit in function_86f90: cost 59 f 0.469 final 68	calls 86f90, which changed	0	0
+8a5c0	124	b helper that main wrote (no copy in retail)	stream_write_bit in write_creation: cost 59 f 0.5 final 67		0	0
+8c320	84	b helper that main wrote (no copy in retail)	online_task_try_get in online_presence_task_new: cost 61 f 0.5 final 69		0	0
+8cce0	84	b helper that main wrote (no copy in retail)	online_task_try_get in online_friends_enumerate: cost 61 f 0.5 final 69		0	0
+8d4d0	85	b helper that main wrote (no copy in retail)	online_task_try_get in online_offering_check_new_content: cost 61 f 0.5 final 69		0	0
+8e950	91	b helper that main wrote (no copy in retail)	online_task_try_get in online_message_details: cost 61 f 0.5 final 69		0	0
+90020	78	b helper that main wrote (no copy in retail)	online_task_try_and_get in online_match_session_delete: cost 61 f 0.5 final 69		0	0
+924e0	125	b helper that main wrote (no copy in retail)	online_task_try_and_get in online_round_register: cost 61 f 0.5 final 69		0	0
+927b0	115	b helper that main wrote (no copy in retail)	online_task_try_and_get in online_round_extend: cost 61 f 0.5 final 69		0	0
+94150	1	c other: no flip found in the trace		calls 5f6a0, which changed	0	0
+94270	1	c other: no flip found in the trace		calls 5f6a0, which changed	0	0
+942d0	1	c other: no flip found in the trace		calls 5f6a0, which changed	0	0
+94520	3	c other: no flip found in the trace			0	0
+945d0	1	c other: no flip found in the trace			0	0
+94e90	259	b helper that main wrote (no copy in retail)	stream_write_checked in v4: cost 25 f 0.078 final 67; stream_write_bit in v4: cost 59 f 0.625 final 64		0	0
+95e40	354	b helper that main wrote (no copy in retail)	stream_write_checked in v4: cost 25 f 0.078 final 67; stream_write_bit in v4: cost 59 f 0.625 final 64		0	0
+99830	30	b helper that main wrote (no copy in retail)	function_xf9f5fa in game_engine_globals_describe_update: cost 58 f 0.5 final 66; function_xf9f5fa in game_engine_globals_describe_update: cost 58 f 0.5 final 66; function_xf9f5fa in game_engine_globals_describe_update: cost 58 f 0.5 final 66	calls a49b0, which changed	0	0
+99960	30	b helper that main wrote (no copy in retail)	function_xf9f5fa in game_engine_globals_describe_update: cost 58 f 0.5 final 66; function_xf9f5fa in game_engine_globals_describe_update: cost 58 f 0.5 final 66; function_xf9f5fa in game_engine_globals_describe_update: cost 58 f 0.5 final 66	calls a49b0, which changed	0	0
+999f0	267	b helper that main wrote (no copy in retail)	stream_write_bit in v14: cost 59 f 0.625 final 64		0	0
+9a170	30	b helper that main wrote (no copy in retail)	function_xf9f5fa in game_engine_globals_describe_update: cost 58 f 0.5 final 66; function_xf9f5fa in game_engine_globals_describe_update: cost 58 f 0.5 final 66; function_xf9f5fa in game_engine_globals_describe_update: cost 58 f 0.5 final 66	calls a49b0, which changed	0	0
+9a310	30	b helper that main wrote (no copy in retail)	function_xf9f5fa in game_engine_globals_describe_update: cost 58 f 0.5 final 66; function_xf9f5fa in game_engine_globals_describe_update: cost 58 f 0.5 final 66; function_xf9f5fa in game_engine_globals_describe_update: cost 58 f 0.5 final 66	calls a49b0, which changed	0	0
+9a650	30	b helper that main wrote (no copy in retail)	function_xf9f5fa in game_engine_globals_describe_update: cost 58 f 0.5 final 66; function_xf9f5fa in game_engine_globals_describe_update: cost 58 f 0.5 final 66; function_xf9f5fa in game_engine_globals_describe_update: cost 58 f 0.5 final 66	calls a49b0, which changed	0	0
+9aa40	30	b helper that main wrote (no copy in retail)	function_xf9f5fa in game_engine_globals_describe_update: cost 58 f 0.5 final 66; function_xf9f5fa in game_engine_globals_describe_update: cost 58 f 0.5 final 66; function_xf9f5fa in game_engine_globals_describe_update: cost 58 f 0.5 final 66	calls a49b0, which changed	0	0
+9e520	339	b helper that main wrote (no copy in retail)	stream_read_bit in v15: cost 64 f 1.0 final 64		0	0
+9f5c0	186	b helper that main wrote (no copy in retail)	stream_write_bit in v9: cost 59 f 0.5 final 67; stream_write_bit in v9: cost 59 f 0.5 final 67		0	0
+a0f50	143	b helper that main wrote (no copy in retail)	stream_write_bit in v12: cost 59 f 0.5 final 67		0	0
+a49b0	259	b helper that main wrote (no copy in retail)	function_xf9f5fa in game_engine_globals_describe_update: cost 58 f 0.5 final 66; function_xf9f5fa in game_engine_globals_describe_update: cost 58 f 0.5 final 66; function_xf9f5fa in game_engine_globals_describe_update: cost 58 f 0.5 final 66		0	0
+a5210	105	b helper that main wrote (no copy in retail)	stream_write_bit in v9: cost 59 f 0.5 final 67; stream_write_bit in v9: cost 59 f 0.5 final 67		0	0
+abc70	86	b helper that main wrote (no copy in retail)	online_task_try_get in function_abc70: cost 61 f 0.5 final 69		0	0
+abe60	99	b helper that main wrote (no copy in retail)	online_task_try_get_salted in online_team_create: cost 61 f 0.5 final 69		0	0
+abf10	86	b helper that main wrote (no copy in retail)	online_task_try_get in online_team_delete: cost 61 f 0.5 final 69		0	0
+abfa0	97	b helper that main wrote (no copy in retail)	online_task_try_get_salted in online_team_answer_recruit: cost 61 f 0.5 final 69		0	60
+ac050	101	b helper that main wrote (no copy in retail)	online_task_try_get in online_team_member_remove: cost 61 f 0.5 final 69		0	0
+ac110	87	b helper that main wrote (no copy in retail)	online_task_try_get_salted in online_team_members_enumerate: cost 61 f 0.5 final 69		0	0
+ac360	139	b helper that main wrote (no copy in retail)	online_task_try_get_salted in online_team_member_set_rank: cost 61 f 0.5 final 69		0	129
+ad430	173	b helper that main wrote (no copy in retail)	stream_write_bit in host_decline_encode: cost 59 f 0.5 final 67; stream_write_bit in host_decline_encode: cost 59 f 0.5 final 67		0	0
+af050	203	b helper that main wrote (no copy in retail)	read_word_string in message_peer_properties_decode: cost 66 f 1.0 final 66; read_word_string in message_peer_properties_decode: cost 66 f 1.0 final 66		0	0
+af890	1710	b helper that main wrote (no copy in retail)	stream_write_bit in function_0af890: cost 59 f 0.5 final 67; stream_write_bit in function_0af890: cost 59 f 0.5 final 67; stream_write_bit in function_0af890: cost 59 f 0.5 final 67		0	0
+b0900	828	b helper that main wrote (no copy in retail)	read_byte_string in function_0b0900: cost 57 f 0.5 final 65		0	0
+b14a0	706	b helper that main wrote (no copy in retail)	stream_write_bit in function_b14a0: cost 59 f 0.5 final 67; stream_write_bit in function_b14a0: cost 59 f 0.5 final 67; stream_write_bit in function_b14a0: cost 59 f 0.5 final 67		0	0
+b1c80	286	b helper that main wrote (no copy in retail)	read_byte_string in function_b1c80: cost 57 f 0.5 final 65		0	0
+b2710	6	c other: no flip found in the trace		calls 87d00, which changed	0	0
+b37f0	111	b helper that main wrote (no copy in retail)	online_task_try_get in online_result_query_start: cost 61 f 0.5 final 69		0	0
+b5d40	93	b retail function whose cost depends on the spelling (0x7af40)	function_7af40 in connect: cost 65 f 1.0 final 65		0	0
+be240	369	b retail function 1..6 units too dear, or its site too cold	function_131c20 in function_be240: cost 68 f 1.042 final 67		369	369
+c40f0	97	b helper that main wrote (no copy in retail)	data_datum_index in function_c40f0: cost 22 f 0.062 final 69		0	0
+c58f0	249	b retail function 1..6 units too dear, or its site too cold	unit_action_active in function_c58f0: cost 47 f 0.234 final 68		249	249
+ccba0	56	b retail function 1..6 units too dear, or its site too cold	unit_get_player_index in function_ccba0: cost 21 f 0.062 final 66		56	56
+ce6b0	31	b helper that main wrote (no copy in retail)	normalize3d in random_vector_in_cone: cost 66 f 1.0 final 66	calls 146320, which changed	0	0
+d8cb0	242	b helper that main wrote (no copy in retail)	damage_region_is_lethal in function_d8cb0: cost 33 f 0.125 final 66		0	0
+dbc80	215	b helper that main wrote (no copy in retail)	rigid_body_linear_velocity_get in havok_component_node_states_get: cost 59 f 0.625 final 64	calls 1d1a20, which changed	0	0
+e3910	215	b helper that main wrote (no copy in retail)	biped_set_up_from_side in function_e3910: cost 69 f 1.0 final 69		0	0
+e3c90	208	b helper that main wrote (no copy in retail)	biped_orientation_flag_set in function_e3c90: cost 33 f 0.125 final 66		0	0
+f6060	15	b helper that main wrote (no copy in retail)	normalize3d in random_vector_in_cone: cost 66 f 1.0 final 66	calls 146320, which changed	0	0
+f62f0	19	b helper that main wrote (no copy in retail)	normalize3d in random_vector_in_cone: cost 66 f 1.0 final 66	calls 146320, which changed	0	0
+fbd40	163	b helper that main wrote (no copy in retail)	projectile_normalize in function_fbd40: cost 66 f 1.0 final 66		0	0
+fcea0	5	b helper that main wrote (no copy in retail)	normalize3d in function_1763a0: cost 66 f 1.0 final 66	calls 1763a0, which changed	0	0
+fd0e0	10	b helper that main wrote (no copy in retail)	normalize3d in function_1763a0: cost 66 f 1.0 final 66	calls 1763a0, which changed	0	0
+113980	207	b retail function 1..6 units too dear, or its site too cold	bit_vector_fill in function_113980: cost 22 f 0.062 final 69		207	207
+113ba0	26	b retail function 1..6 units too dear, or its site too cold	bit_vector_fill in function_113980: cost 22 f 0.062 final 69	calls 113980, which changed	26	26
+113c60	26	b retail function 1..6 units too dear, or its site too cold	bit_vector_fill in function_113980: cost 22 f 0.062 final 69	calls 113980, which changed	26	26
+1238f0	89	b retail function 1..6 units too dear, or its site too cold	animation_cache_load_wait in animation_cache_block_delete: cost 68 f 1.0 final 68		89	89
+1257b0	99	b helper that main wrote (no copy in retail)	data_datum_index in function_1257b0: cost 22 f 0.062 final 69		0	0
+128b90	174	b helper that main wrote (no copy in retail)	sound_definition_priority in function_128b90: cost 65 f 1.0 final 65; sound_definition_priority in function_128b90: cost 65 f 1.0 final 65		0	0
+137bd0	89	b helper that main wrote (no copy in retail)	particle_object_for_tag in function_137bd0: cost 65 f 1.0 final 65		0	0
+140b80	122	b helper that main wrote (no copy in retail)	data_datum_iterator_next_called in font_cache_new_character: cost 84 f 2.5 final 67		0	0
+146320	155	b helper that main wrote (no copy in retail)	normalize3d in random_vector_in_cone: cost 66 f 1.0 final 66		0	0
+14b6a0	285	b helper that main wrote (no copy in retail)	data_datum_iterator_next_called in function_14b6a0: cost 84 f 2.5 final 67; data_next_absolute_index_inlined in data_iterator_next_inlined: cost 82 f 2.739 final 64		0	0
+155e50	84	b helper that main wrote (no copy in retail)	bink_update_memory_available in function_155e50: cost 69 f 1.0 final 69		0	0
+156710	144	b helper that main wrote (no copy in retail)	bink_update_memory_available in function_156710: cost 69 f 1.0 final 69		0	0
+156810	96	b helper that main wrote (no copy in retail)	bink_update_memory_available in function_156810: cost 69 f 1.0 final 69		0	0
+157670	87	b retail function 1..6 units too dear, or its site too cold	function_b58c0 in function_157670: cost 75 f 1.25 final 70		87	87
+162de0	203	b helper that main wrote (no copy in retail)	voice_hears_mask_162de0 in voice_talker_heard_162de0: cost 51 f 0.352 final 64		216	216
+174a30	20	b helper that main wrote (no copy in retail)	particle_object_for_tag in function_248750: cost 65 f 1.0 final 65	calls 248750, which changed	0	0
+1763a0	269	b helper that main wrote (no copy in retail)	normalize3d in function_1763a0: cost 66 f 1.0 final 66		0	0
+1765e0	61	b helper that main wrote (no copy in retail)	normalize3d in function_1763a0: cost 66 f 1.0 final 66	calls 1763a0, which changed	0	0
+179fb0	2	b helper that main wrote (no copy in retail)	normalize3d in random_vector_in_cone: cost 66 f 1.0 final 66	calls 146320, which changed	0	0
+17c0e0	5	b helper that main wrote (no copy in retail)	normalize3d in random_vector_in_cone: cost 66 f 1.0 final 66	calls 146320, which changed	0	0
+188180	63	c other: no flip found in the trace		calls 1765e0, which changed	0	0
+189a50	131	b helper that main wrote (no copy in retail)	sound_play_unpositioned in function_189a50: cost 69 f 1.25 final 64		0	0
+18eb80	36	c other: no flip found in the trace		calls 693a0, which changed	36	36
+192780	82	b helper that main wrote (no copy in retail)	game_engine_teams_p27 in v36: cost 49 f 0.281 final 66		0	0
+193ff0	119	c other: no flip found in the trace			119	119
+194160	6	c other: no flip found in the trace		calls 193ff0, which changed	6	6
+194260	13	c other: no flip found in the trace		calls 193ff0, which changed	13	13
+195070	177	b helper that main wrote (no copy in retail)	normalize_inline in function_195070: cost 60 f 0.5 final 68		0	0
+1adff0	114	b helper that main wrote (no copy in retail)	slot_type_enabled in function_1adff0: cost 60 f 0.5 final 68		0	0
+1b23c0	165	b retail function 1..6 units too dear, or its site too cold	function_259d0 in function_1b23c0: cost 32 f 0.125 final 64		165	165
+1bd230	113	b retail function 1..6 units too dear, or its site too cold	function_259d0 in actor_behavior_wait_start: cost 32 f 0.125 final 64		113	113
+1c4040	57	c other: no flip found in the trace		calls 1765e0, which changed	0	0
+1c4260	115	c other: no flip found in the trace		calls 1765e0, which changed	0	0
+1c5400	80	b helper that main wrote (no copy in retail)	havok_entity_property_get in hit: cost 45 f 0.25 final 64		0	0
+1c5ca0	141	b helper that main wrote (no copy in retail)	packed_ppr_clear in packed_clc_write: cost 86 f 2.5 final 68		0	0
+1d1a20	131	b helper that main wrote (no copy in retail)	rigid_body_linear_velocity_get in havok_component_node_states_get: cost 59 f 0.625 final 64		0	0
+1ec690	524	b helper that main wrote (no copy in retail)	movement_point_sample in function_1ec690: cost 47 f 0.25 final 67		0	0
+21b940	218	b retail function 1..6 units too dear, or its site too cold	function_259d0 in function_21b940: cost 32 f 0.125 final 64		218	218
+226ce0	65	b helper that main wrote (no copy in retail)	impact_component_is_biped in impact_components_valid: cost 70 f 1.0 final 70; impact_component_is_biped in impact_components_valid: cost 70 f 1.0 final 70	calls 2276d0, which changed	0	0
+2274f0	7	b helper that main wrote (no copy in retail)	impact_component_is_biped in impact_components_valid: cost 70 f 1.0 final 70; impact_component_is_biped in impact_components_valid: cost 70 f 1.0 final 70	calls 2276d0, which changed	0	0
+2276d0	177	b helper that main wrote (no copy in retail)	impact_component_is_biped in impact_components_valid: cost 70 f 1.0 final 70; impact_component_is_biped in impact_components_valid: cost 70 f 1.0 final 70		0	0
+2393ae	96	b helper that main wrote (no copy in retail)	online_task_try_get in online_team_member_remove: cost 61 f 0.5 final 69	calls ac050, which changed	0	0
+2399da	23	b helper that main wrote (no copy in retail)	online_task_try_get_salted in online_team_member_set_rank: cost 61 f 0.5 final 69	calls ac360, which changed	0	0
+246e60	7	c other: no flip found in the trace		calls 246fa0, which changed	0	0
+246f10	45	b helper that main wrote (no copy in retail)	normalize3d in function_1763a0: cost 66 f 1.0 final 66	calls 1763a0, which changed	0	0
+246fa0	1	c other: no flip found in the trace		calls 246f10, which changed	0	0
+247950	2	b helper that main wrote (no copy in retail)	particle_object_for_tag in function_137bd0: cost 65 f 1.0 final 65	calls 137bd0, which changed	0	0
+248340	4	b helper that main wrote (no copy in retail)	particle_object_for_tag in function_137bd0: cost 65 f 1.0 final 65	calls 137bd0, which changed	0	0
+248750	198	b helper that main wrote (no copy in retail)	particle_object_for_tag in function_248750: cost 65 f 1.0 final 65		0	0
+2628f0	106	b helper that main wrote (no copy in retail)	reference_table_replace in function_2628f0: cost 33 f 0.125 final 66		0	0
+269040	129	c other: no flip found in the trace			0	0
+26ae30	253	b helper that main wrote (no copy in retail)	swarm_creature_iterator_next in function_26ae30: cost 65 f 0.625 final 70; data_next_absolute_index_inlined in data_iterator_next_inlined: cost 82 f 2.739 final 64		253	253
+26b900	119	c other: no flip found in the trace			0	0
+2739d0	97	b helper that main wrote (no copy in retail)	ai_squad_iterator_next in function_2739d0: cost 65 f 0.833 final 66		0	0
+276380	88	b helper that main wrote (no copy in retail)	function_276381 in function_276380: cost 62 f 0.5 final 70		0	0
+277b80	70	b helper that main wrote (no copy in retail)	impact_component_is_biped in impact_components_valid: cost 70 f 1.0 final 70; impact_component_is_biped in impact_components_valid: cost 70 f 1.0 final 70	calls 2276d0, which changed	0	0
+2789f0	64	b helper that main wrote (no copy in retail)	havok_entity_property_get in function_2789f0: cost 45 f 0.25 final 64		0	0
+278a70	59	b helper that main wrote (no copy in retail)	havok_entity_property_get in slot2: cost 45 f 0.25 final 64		0	0
+2a05f0	44	c other: no flip found in the trace		calls 1765e0, which changed	0	0
+2a1120	8	c other: no flip found in the trace		calls 2a05f0, which changed	0	0
+2a9db0	19	b helper that main wrote (no copy in retail)	sound_play_unpositioned in function_189a50: cost 69 f 1.25 final 64	calls 189a50, which changed	0	0
+2ad020	127	b helper that main wrote (no copy in retail)	function_xbb02d2 in saved_game_file_copy_create: cost 56 f 0.5 final 64		0	0
+2b9060	1	b helper that main wrote (no copy in retail)	particle_object_for_tag in function_137bd0: cost 65 f 1.0 final 65	calls 137bd0, which changed	0	0

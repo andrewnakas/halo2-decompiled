@@ -1,0 +1,2155 @@
+diff --git a/include/bitstream.h b/include/bitstream.h
+index 5ae07c94b..d6c1f74fe 100644
+--- a/include/bitstream.h
++++ b/include/bitstream.h
+@@ -45,7 +45,7 @@ char *csprintf_256(char *buffer, char const *format, ...);
+    codecs and the entity definitions have them expanded inline */
+ 
+ /* reads one bit; 0x974c0 and 0x97240 inline it */
+-inline bool stream_read_bit(s_bitstream *stream)
++inline bool stream_read_bit_named(s_bitstream *stream, char const *name)
+ {
+ 	long position = stream->bit_position;
+ 	bool bit = false;
+@@ -54,14 +54,16 @@ inline bool stream_read_bit(s_bitstream *stream)
+ 	stream->bit_position = position + 1;
+ 	return bit;
+ }
++#define stream_read_bit(stream) stream_read_bit_named(stream, "")
+ 
+ /* writes one bit (0x194830) */
+-inline void stream_write_bit(s_bitstream *stream, bool value)
++inline void stream_write_bit_named(s_bitstream *stream, char const *name, bool value)
+ {
+ 	if ((stream->size_in_bytes << 3) - stream->bit_position >= 1 && value)
+ 		stream->data[stream->bit_position / 8] |= (byte)(1 << (stream->bit_position % 8));
+ 	stream->bit_position++;
+ }
++#define stream_write_bit(stream, value) stream_write_bit_named(stream, "", value)
+ 
+ /* points a stream at a buffer, at its start (the streams built on the stack
+    set unknown08 to 1 first) */
+@@ -83,7 +85,7 @@ inline void stream_save_position(s_bitstream *stream)
+ }
+ 
+ /* writes a value that must fit in the given number of bits (0x1947e0) */
+-inline void stream_write_checked(s_bitstream *stream, dword value, long bits)
++inline void stream_write_checked_named(s_bitstream *stream, char const *name, dword value, long bits)
+ {
+ 	if (bits < 32 && value >= (dword)(1 << bits))
+ 	{
+@@ -93,6 +95,7 @@ inline void stream_write_checked(s_bitstream *stream, dword value, long bits)
+ 	}
+ 	function_195720(stream, value, bits);
+ }
++#define stream_write_checked(stream, value, bits) stream_write_checked_named(stream, "", value, bits)
+ 
+ /* whether a read ran past the end of the data or failed (0x1946f0); forced
+    inline, as some of the decoders in src/simulation_message_codecs.cpp need */
+@@ -106,7 +109,7 @@ __forceinline bool stream_overflowed(s_bitstream *stream)
+ 
+ /* reads a zero terminated string of at most count characters (0x194fa0 for
+    words); a string that does not end in time fails the stream */
+-inline void read_word_string(s_bitstream *stream, word *buffer, long count)
++inline void read_word_string_named(s_bitstream *stream, char const *name, word *buffer, long count)
+ {
+ 	long i;
+ 	for (i = 0; i < count; i++)
+@@ -121,8 +124,9 @@ inline void read_word_string(s_bitstream *stream, word *buffer, long count)
+ 		stream->error = true;
+ 	}
+ }
++#define read_word_string(stream, buffer, count) read_word_string_named(stream, "", buffer, count)
+ 
+-inline void read_byte_string(s_bitstream *stream, byte *buffer, long count)
++inline void read_byte_string_named(s_bitstream *stream, char const *name, byte *buffer, long count)
+ {
+ 	long i;
+ 	for (i = 0; i < count; i++)
+@@ -137,6 +141,7 @@ inline void read_byte_string(s_bitstream *stream, byte *buffer, long count)
+ 		stream->error = true;
+ 	}
+ }
++#define read_byte_string(stream, buffer, count) read_byte_string_named(stream, "", buffer, count)
+ 
+ /* the real a quantized value stands for (the event definitions in
+    src/unknown_09a5e0.cpp, and 0x194ff0 on the logarithms of its bounds) */
+diff --git a/include/data_array.h b/include/data_array.h
+index dde20aba3..5e3d082d5 100644
+--- a/include/data_array.h
++++ b/include/data_array.h
+@@ -123,7 +123,7 @@ static inline long data_next_absolute_index_inlined(s_record_pool *data, long in
+ 	return result;
+ }
+ 
+-static inline byte *data_iterator_next_inlined(s_record_pool_iterator *iterator)
++static __forceinline byte *data_iterator_next_inlined(s_record_pool_iterator *iterator)
+ {
+ 	s_record_pool *data = iterator->data;
+ 	long index = data_next_absolute_index_inlined(data, iterator->index + 1);
+@@ -146,7 +146,7 @@ static inline byte *data_iterator_next_inlined(s_record_pool_iterator *iterator)
+ 
+ /* likewise record_pool_iterator_step itself, which retail inlines into callers that
+    still call function_16bc00 */
+-static inline byte *data_iterator_next_calling(s_record_pool_iterator *iterator)
++static __forceinline byte *data_iterator_next_calling(s_record_pool_iterator *iterator)
+ {
+ 	s_record_pool *data = iterator->data;
+ 	long index = function_16bc00(data, iterator->index + 1);
+@@ -213,7 +213,7 @@ static inline byte *datum_get_absolute_inlined(s_record_pool *data, long index)
+ 
+ /* the inline copies of the datum index lookup and of the next used index
+    search (retail also calls 0x16bc00) that LTCG places in callers */
+-static inline long data_datum_index(s_record_pool *array, long index)
++static __forceinline long data_datum_index(s_record_pool *array, long index)
+ {
+ 	long datum = NONE;
+ 	if (index != NONE)
+diff --git a/include/data_iterator.h b/include/data_iterator.h
+index ed49cd8be..bd888156c 100644
+--- a/include/data_iterator.h
++++ b/include/data_iterator.h
+@@ -38,7 +38,7 @@ static inline bool data_datum_iterator_next_inlined(s_data_datum_iterator *itera
+ 	return datum != 0;
+ }
+ 
+-static inline bool data_datum_iterator_next_called(s_data_datum_iterator *iterator)
++static __forceinline bool data_datum_iterator_next_called(s_data_datum_iterator *iterator)
+ {
+ 	s_record_pool *data = iterator->data;
+ 	long index = function_16bc00(data, iterator->index + 1);
+diff --git a/include/effects.h b/include/effects.h
+index 2ba048716..461ac563a 100644
+--- a/include/effects.h
++++ b/include/effects.h
+@@ -416,7 +416,7 @@ extern c_particle_model_interface g_479874;
+ 
+ /* the particle system object for a tag's group, pointed at the tag (null for
+    other groups); function_137bd0 is its out-of-line copy */
+-inline c_type_4e7709 *particle_object_for_tag(long tag_index)
++__forceinline c_type_4e7709 *particle_object_for_tag(long tag_index)
+ {
+ 	c_type_4e7709 *result = 0;
+ 
+diff --git a/include/normalize3d.h b/include/normalize3d.h
+index ed7e0faf8..5a84b3d58 100644
+--- a/include/normalize3d.h
++++ b/include/normalize3d.h
+@@ -16,7 +16,7 @@ static __inline vector3f *vector3f_scale(vector3f const *v, real s, vector3f *re
+ }
+ 
+ /* scales v to unit length and returns its old length, or 0 for a vector too short to normalize */
+-static __inline real normalize3d(vector3f *v)
++static __forceinline __inline real normalize3d(vector3f *v)
+ {
+ 	real m = (real)sqrt(dot3f(v, v));
+ 	if (!(fabs(m) < 0.0001f))
+diff --git a/include/online_tasks.h b/include/online_tasks.h
+index 6e6019859..d8981660b 100644
+--- a/include/online_tasks.h
++++ b/include/online_tasks.h
+@@ -41,7 +41,7 @@ extern s_record_pool *g_4cf78c;
+ 
+ /* retail inlines record_pool_lookup into the online code (unknown_16b570.cpp is
+    built /Ob1) */
+-static inline s_type_9df9da *online_task_try_get(long task_index)
++static __forceinline s_type_9df9da *online_task_try_get(long task_index)
+ {
+ 	s_type_9df9da *result = 0;
+ 
+diff --git a/include/slot_handler.h b/include/slot_handler.h
+index d7ca1815a..9d417824d 100644
+--- a/include/slot_handler.h
++++ b/include/slot_handler.h
+@@ -119,7 +119,7 @@ enum
+ 
+ extern s_slot_handler *g_46eeb8[k_slot_type_count];
+ 
+-inline bool slot_type_enabled(short type)
++__forceinline bool slot_type_enabled(short type)
+ {
+ 	s_slot_handler *handler = g_46eeb8[type];
+ 
+diff --git a/include/unit_equipment.h b/include/unit_equipment.h
+new file mode 100644
+index 000000000..eaab00368
+--- /dev/null
++++ b/include/unit_equipment.h
+@@ -0,0 +1,35 @@
++/* UNIT_EQUIPMENT.H: deleting the equipment a unit carries. Retail expands this body in 0xc42e0 and 0xc4880
++   (unit_object_type.cpp) and has an out-of-line copy of it, 0xccd20 (unknown_0ccd20.cpp) */
++
++#ifndef UNIT_EQUIPMENT_H
++#define UNIT_EQUIPMENT_H
++
++#include "unknown_11c920.h"
++#include "globals.h"
++
++struct s_unit_equipment_view
++{
++	byte unknown000[0x238];
++	long equipment_index;
++};
++
++struct s_unit_equipment_header
++{
++	byte unknown00[8];
++	s_unit_equipment_view *unit;
++};
++
++void __stdcall function_b8540(long object_index);
++
++static inline void unit_delete_equipment(long unit_index)
++{
++	s_unit_equipment_view *unit = ((s_unit_equipment_header *)g_4e0300->data)[unit_index & 0xffff].unit;
++
++	if (unit->equipment_index != NONE)
++	{
++		function_b8540(unit->equipment_index);
++		unit->equipment_index = NONE;
++	}
++}
++
++#endif
+diff --git a/include/unit_requests.h b/include/unit_requests.h
+index 7b9482fba..aed6f0651 100644
+--- a/include/unit_requests.h
++++ b/include/unit_requests.h
+@@ -66,6 +66,13 @@ struct s_unit_request
+ 			bool unknowna;
+ 			bool unknownb;
+ 		} type1c;
++		struct
++		{
++			short mode;
++			byte flags;
++			byte unknown7;
++			long target_index;
++		} type1b;
+ 		byte arguments[0x20 - 0x4];
+ 	};
+ };
+diff --git a/include/unknown_0259d0.h b/include/unknown_0259d0.h
+index a04fa2181..830a4d40b 100644
+--- a/include/unknown_0259d0.h
++++ b/include/unknown_0259d0.h
+@@ -90,7 +90,7 @@ __forceinline long real_truncate(real x)
+ 
+ /* a copy of function_30bf0 (normalize) for files where retail inlines it;
+    unknown_030290.cpp is /Ob1, which keeps its own out of line */
+-static inline real normalize_inline(vector3f *v)
++static __forceinline real normalize_inline(vector3f *v)
+ {
+ 	real m = (real)sqrt(v->j * v->j + (v->i * v->i + v->k * v->k));
+ 	if (!(fabs(m) < 0.0001f))
+diff --git a/include/unknown_157450.h b/include/unknown_157450.h
+index 74e4a50e4..c6240b1ab 100644
+--- a/include/unknown_157450.h
++++ b/include/unknown_157450.h
+@@ -113,7 +113,7 @@ static inline bool function_x340af0()
+ 	return result;
+ }
+ 
+-static inline s_statborg *game_engine_statborg_inline()
++static __forceinline s_statborg *game_engine_statborg_inline()
+ {
+ 	s_statborg *result = 0;
+ 
+diff --git a/include/unknown_1cec30.h b/include/unknown_1cec30.h
+index b9f0ae7aa..6289e84c0 100644
+--- a/include/unknown_1cec30.h
++++ b/include/unknown_1cec30.h
+@@ -46,7 +46,7 @@ public:
+ };
+ 
+ /* a property of the entity, 0 when it has none */
+-inline long havok_entity_property_get(hkEntity const *entity, dword key)
++__forceinline long havok_entity_property_get(hkEntity const *entity, dword key)
+ {
+ 	long i;
+ 
+diff --git a/include/unknown_1e1f20.h b/include/unknown_1e1f20.h
+index 7b874ba36..6f5408add 100644
+--- a/include/unknown_1e1f20.h
++++ b/include/unknown_1e1f20.h
+@@ -38,7 +38,7 @@ inline s_unit_weapon_view *unit_weapon_view_get(long object_index)
+ }
+ 
+ /* the weapon a unit holds */
+-inline long unit_get_current_weapon(long unit_index)
++__forceinline long unit_get_current_weapon(long unit_index)
+ {
+ 	s_unit_weapon_view *unit = unit_weapon_view_get(unit_index);
+ 	short weapon = unit->current_weapon_index;
+diff --git a/include/unknown_21e230.h b/include/unknown_21e230.h
+index 048a69043..2084f5181 100644
+--- a/include/unknown_21e230.h
++++ b/include/unknown_21e230.h
+@@ -79,7 +79,7 @@ extern s_sound_class_fade *g_502118;
+ real function_12aff0(real a, real b, real c, bool flag);
+ 
+ /* decibels (-64 to 0) to a DirectSound volume (-6400 to 0) */
+-inline long sound_decibels_to_volume(s_decibels decibels)
++__forceinline long sound_decibels_to_volume(s_decibels decibels)
+ {
+ 	return (long)(function_12aff0(-64.0f, 0.0f, decibels.value, true) * 6400.0f - 6400.0f);
+ }
+diff --git a/include/unknown_272b70.h b/include/unknown_272b70.h
+index 09caa1469..cc4a1505f 100644
+--- a/include/unknown_272b70.h
++++ b/include/unknown_272b70.h
+@@ -67,7 +67,7 @@ inline void ai_squad_iterator_new_inline(s_ai_squad_iterator *iterator, long ai_
+ /* the iterator is read through a reference to its pointer: retail's callers
+    treat the iterator as reachable from memory (they reload its fields after
+    every store and call) */
+-inline s_squad_datum *ai_squad_iterator_next(s_ai_squad_iterator *squad_cursor)
++__forceinline s_squad_datum *ai_squad_iterator_next(s_ai_squad_iterator *squad_cursor)
+ {
+ 	s_ai_squad_iterator *const *iterator_reference = &squad_cursor;
+ 	s_ai_squad_iterator *iterator = *iterator_reference;
+diff --git a/include/vector_products.h b/include/vector_products.h
+index cb1785ced..c2cd82469 100644
+--- a/include/vector_products.h
++++ b/include/vector_products.h
+@@ -68,7 +68,7 @@ static inline vector3f *scale_vector_by_double(vector3f const *input, double sca
+ 
+ /* the vector expressed in the axes of a matrix: forward, left and up scaled
+    by its components; vector and result may be the same */
+-static inline void vector3f_rotate_into_axes(matrix3x3 const *matrix, vector3f const *vector, vector3f *result)
++static __forceinline void vector3f_rotate_into_axes(matrix3x3 const *matrix, vector3f const *vector, vector3f *result)
+ {
+ 	vector3f copy;
+ 
+diff --git a/src/bipeds.cpp b/src/bipeds.cpp
+index 14250a490..87743ab20 100644
+--- a/src/bipeds.cpp
++++ b/src/bipeds.cpp
+@@ -3252,7 +3252,7 @@ void function_bfa40(long object_index, long a);
+ 
+ /* sets or clears the object's bit 29 (+4) when it has node orientations
+    (+0x112); clearing a set bit first rebuilds them from its node matrices */
+-static inline void biped_orientation_flag_set(long arg_159e6d, bool value)
++static __forceinline void biped_orientation_flag_set(long arg_159e6d, bool value)
+ {
+ 	s_biped *biped = BIPED_GET(arg_159e6d);
+ 
+@@ -6850,7 +6850,7 @@ void __stdcall function_e40d0(long arg_159e6d, long *names)
+ 
+ /* sets the up vector square to the facing and the given side; when it
+    vanishes the biped takes the default facing and up */
+-PRIVATE inline void biped_set_up_from_side(s_biped *biped, vector3f const *side)
++PRIVATE __forceinline void biped_set_up_from_side(s_biped *biped, vector3f const *side)
+ {
+ 	cross3f_staged(side, &biped->forward, &biped->up);
+ 	if (function_30bf0(&biped->up) == 0.0f)
+diff --git a/src/damage.cpp b/src/damage.cpp
+index 7191c06bd..efa437031 100644
+--- a/src/damage.cpp
++++ b/src/damage.cpp
+@@ -2097,7 +2097,7 @@ real function_db090(s_damage_info *info, void const *region_entry, long object_i
+ }
+ 
+ /* whether the damaged region exists in the info and kills outright */
+-static inline bool damage_region_is_lethal(s_damage_info const *info, long region_index)
++static __forceinline bool damage_region_is_lethal(s_damage_info const *info, long region_index)
+ {
+ 	return region_index >= 0 && region_index < info->region_count && (info->regions[region_index].flags & 0x80);
+ }
+diff --git a/src/impacts.cpp b/src/impacts.cpp
+index bc10047c7..f4a646c86 100644
+--- a/src/impacts.cpp
++++ b/src/impacts.cpp
+@@ -485,7 +485,7 @@ bool impact_component_b_is_faster(
+ 	return result;
+ }
+ 
+-PRIVATE inline bool impact_component_is_biped(long component_index)
++PRIVATE __forceinline bool impact_component_is_biped(long component_index)
+ {
+ 	return component_index != NONE &&
+ 		((1 << impact_object_header_get(havok_component_get(component_index)->object_index)->type) & 1);
+diff --git a/src/juggernaut.cpp b/src/juggernaut.cpp
+index 182acd072..e70e8f182 100644
+--- a/src/juggernaut.cpp
++++ b/src/juggernaut.cpp
+@@ -510,7 +510,7 @@ bool c_juggernaut_engine::v16(dword flags, long, long update_)
+ 	return result;
+ }
+ 
+-static inline bool game_engine_teams_p27(short team_a, short team_b)
++static __forceinline bool game_engine_teams_p27(short team_a, short team_b)
+ {
+ 	c_engine_peer *engine = g_55e4d0[g_4e9ae8->engine_index];
+ 
+diff --git a/src/network_session_membership.cpp b/src/network_session_membership.cpp
+index ce0b8c071..f8473e330 100644
+--- a/src/network_session_membership.cpp
++++ b/src/network_session_membership.cpp
+@@ -692,7 +692,7 @@ byte function_063980(s_bitstream *stream, void *part)
+ 
+ struct s_surface_description;
+ s_surface_description *function_192e60(long index);
+-long function_1931a0(long count, s_surface_description *p);
++long function_1931a0(s_surface_description *p, long count);
+ 
+ #define SUMMARY_MAX(a, b) ((a) > (b) ? (a) : (b))
+ 
+@@ -707,7 +707,7 @@ long session_summary_get_player_value(s_session_summary *summary, long player_in
+ 		{
+ 			long highest = session_summary_get_machine_highest_value(summary, summary->player_machines[player_index]);
+ 			if (highest != NONE)
+-				value = SUMMARY_MAX(value, function_1931a0(highest, variant));
++				value = SUMMARY_MAX(value, function_1931a0(variant, highest));
+ 		}
+ 	}
+ 	return value;
+diff --git a/src/network_voice.cpp b/src/network_voice.cpp
+index 6a5aa2d55..7a4ca908f 100644
+--- a/src/network_voice.cpp
++++ b/src/network_voice.cpp
+@@ -1241,7 +1241,7 @@ bool voice_channels_have_player(s_voice_channels *channels, long player)
+ /* a channel's share of a player's bandwidth: two bytes, then an entry for
+    each of the player's values (two bytes more each with the mask); false
+    when the channel is inactive or does not hold the player */
+-static inline bool voice_channel_get_bandwidth(const s_voice_channel *channel, long player, bool include_mask,
++static __forceinline bool voice_channel_get_bandwidth(const s_voice_channel *channel, long player, bool include_mask,
+ 	long *bandwidth)
+ {
+ 	bool result = false;
+diff --git a/src/online_feedback.cpp b/src/online_feedback.cpp
+index 55a98c727..3a908578a 100644
+--- a/src/online_feedback.cpp
++++ b/src/online_feedback.cpp
+@@ -32,7 +32,7 @@ void online_feedback_send(const XUID *xuid, DWORD controller_index, long kind)
+ 		(XONLINE_FEEDBACK_TYPE)10,
+ 	};
+ 	long task_index = online_task_new_if_logged_on();
+-	s_type_9df9da *task = online_task_try_get(task_index);
++	s_type_9df9da *task = (s_type_9df9da *)datum_get_inlined(g_4cf78c, task_index);
+ 
+ 	if (task)
+ 	{
+@@ -58,7 +58,7 @@ long online_offering_check_new_content(void)
+ 
+ 	if (task_index != NONE)
+ 	{
+-		s_type_9df9da *task = online_task_try_get(task_index);
++		s_type_9df9da *task = (s_type_9df9da *)datum_get_inlined(g_4cf78c, task_index);
+ 		if (task)
+ 		{
+ 			g_51055d = false;
+diff --git a/src/online_friends.cpp b/src/online_friends.cpp
+index 7af10dec1..34ceb57ea 100644
+--- a/src/online_friends.cpp
++++ b/src/online_friends.cpp
+@@ -62,7 +62,7 @@ long online_friends_enumerate(DWORD controller_index)
+ 
+ 	if (task_index != NONE)
+ 	{
+-		s_type_9df9da *task = online_task_try_get(task_index);
++		s_type_9df9da *task = (s_type_9df9da *)datum_get_inlined(g_4cf78c, task_index);
+ 		if (task)
+ 		{
+ 			if (SUCCEEDED(XOnlineFriendsEnumerate(controller_index, NULL, (PXONLINETASK_HANDLE)&task->handle)))
+@@ -84,7 +84,7 @@ long online_friends_enumerate(DWORD controller_index)
+ // @retail 0x8cd60
+ short online_friends_get_latest(long task_index, XONLINE_FRIEND *friends)
+ {
+-	s_type_9df9da *task = online_task_try_get(task_index);
++	s_type_9df9da *task = (s_type_9df9da *)datum_get_inlined(g_4cf78c, task_index);
+ 	short count = 0;
+ 
+ 	if (task && online_logon_connected())
+diff --git a/src/online_matchmaking.cpp b/src/online_matchmaking.cpp
+index 427b95b40..4d4f57038 100644
+--- a/src/online_matchmaking.cpp
++++ b/src/online_matchmaking.cpp
+@@ -60,7 +60,7 @@ struct s_online_match_result
+ // @retail 0x8fb30
+ void function_8fb30(long task_index, s_online_match_result *output, word *capacity)
+ {
+-	s_type_9df9da *task = online_task_try_get(task_index);
++	s_type_9df9da *task = (s_type_9df9da *)datum_get_inlined(g_4cf78c, task_index);
+ 	if (task && online_logon_connected())
+ 	{
+ 		PXONLINE_MATCH_SEARCHRESULT *results;
+@@ -165,7 +165,7 @@ local_1:
+ // @retail 0x8fd90
+ bool online_match_session_get_info(long task_index, s_online_match_session_info *info)
+ {
+-	s_type_9df9da *task = online_task_try_get(task_index);
++	s_type_9df9da *task = (s_type_9df9da *)datum_get_inlined(g_4cf78c, task_index);
+ 
+ 	if (task)
+ 	{
+@@ -228,7 +228,7 @@ local_4:
+ // @retail 0x8ff20
+ bool online_task_get_finished(long task_index, bool *succeeded)
+ {
+-	s_type_9df9da *task = online_task_try_get(task_index);
++	s_type_9df9da *task = (s_type_9df9da *)datum_get_inlined(g_4cf78c, task_index);
+ 	bool success = false;
+ 
+ 	bool result;
+@@ -258,7 +258,7 @@ HRESULT online_task_continue(s_type_9df9da *task);
+ bool online_task_continue_failed(long task_index)
+ {
+ 	bool result = false;
+-	s_type_9df9da *task = online_task_try_get(task_index);
++	s_type_9df9da *task = (s_type_9df9da *)datum_get_inlined(g_4cf78c, task_index);
+ 	HRESULT hr = online_task_continue(task);
+ 
+ 	if (FAILED(hr) && hr != 0x80155100)
+diff --git a/src/online_messages.cpp b/src/online_messages.cpp
+index 217f3a9e0..9a4dc661b 100644
+--- a/src/online_messages.cpp
++++ b/src/online_messages.cpp
+@@ -92,7 +92,7 @@ long online_message_details(DWORD controller_index, const s_entry *entry)
+ 
+ 	if (task_index != NONE)
+ 	{
+-		s_type_9df9da *task = online_task_try_get(task_index);
++		s_type_9df9da *task = (s_type_9df9da *)datum_get_inlined(g_4cf78c, task_index);
+ 		if (task)
+ 		{
+ 			if (SUCCEEDED(XOnlineMessageDetails(controller_index, entry->unknown20, XONLINE_MSG_FLAG_READ, 0, NULL, (PXONLINETASK_HANDLE)&task->handle)))
+@@ -121,7 +121,7 @@ bool online_message_details_get_property(long task_index, long property, void *b
+ 	*too_small = false;
+ 	*required_size = 0;
+ 
+-	s_type_9df9da *task = online_task_try_get(task_index);
++	s_type_9df9da *task = (s_type_9df9da *)datum_get_inlined(g_4cf78c, task_index);
+ 	if (task && online_logon_connected())
+ 	{
+ 		HRESULT hr = XOnlineMessageDetailsGetResultsProperty((XONLINETASK_HANDLE)task->handle, (WORD)function_8eda0(property), size, buffer, &size, NULL);
+@@ -613,7 +613,7 @@ HRESULT online_message_block_send_friend_request(const XUID *xuid, s_state_block
+ 	long task_index = online_task_new_if_logged_on();
+ 
+ 	block->unknown218 = task_index;
+-	s_type_9df9da *task = online_task_try_get(task_index);
++	s_type_9df9da *task = (s_type_9df9da *)datum_get_inlined(g_4cf78c, task_index);
+ 	if (task)
+ 	{
+ 		bool by_xuid = true;
+@@ -650,7 +650,7 @@ HRESULT online_message_block_send_team_recruit(s_state_block *block, long contro
+ 	long task_index = online_task_new_if_logged_on();
+ 
+ 	block->unknown218 = task_index;
+-	s_type_9df9da *task = online_task_try_get(task_index);
++	s_type_9df9da *task = (s_type_9df9da *)datum_get_inlined(g_4cf78c, task_index);
+ 	if (task)
+ 	{
+ 		s_message_player_slot *slot = &message_player_slots()[controller_index];
+@@ -700,7 +700,7 @@ HRESULT online_message_block_send_game_invite(long controller_index, s_long_pair
+ 	long task_index = online_task_new_if_logged_on();
+ 
+ 	block->unknown218 = task_index;
+-	s_type_9df9da *task = online_task_try_get(task_index);
++	s_type_9df9da *task = (s_type_9df9da *)datum_get_inlined(g_4cf78c, task_index);
+ 	if (task)
+ 	{
+ 		HRESULT result = XOnlineGameInviteSend(controller_index, (word)recipient_count, recipients, *(XNKID *)session_id, 0,
+@@ -727,7 +727,7 @@ HRESULT online_message_block_send_message(long controller_index, s_state_block *
+ 	long task_index = online_task_new_if_logged_on();
+ 
+ 	block->unknown218 = task_index;
+-	s_type_9df9da *task = online_task_try_get(task_index);
++	s_type_9df9da *task = (s_type_9df9da *)datum_get_inlined(g_4cf78c, task_index);
+ 	if (task)
+ 	{
+ 		result = XOnlineMessageSend(controller_index, (XONLINE_MSG_HANDLE)block->unknown21c, recipient_count, recipients, NULL, (PXONLINETASK_HANDLE)&task->handle);
+diff --git a/src/online_presence.cpp b/src/online_presence.cpp
+index 50d43ae3d..586aacf2f 100644
+--- a/src/online_presence.cpp
++++ b/src/online_presence.cpp
+@@ -190,7 +190,7 @@ long online_presence_task_new(DWORD controller_index)
+ 
+ 	if (task_index != NONE)
+ 	{
+-		s_type_9df9da *task = online_task_try_get(task_index);
++		s_type_9df9da *task = (s_type_9df9da *)datum_get_inlined(g_4cf78c, task_index);
+ 		if (task)
+ 		{
+ 			if (SUCCEEDED(XOnlinePresenceInit(controller_index, NULL, (PXONLINETASK_HANDLE)&task->handle)))
+@@ -234,7 +234,7 @@ void online_presence_add(long task_index, DWORD group_id, DWORD user_count, XUID
+ // @retail 0x8c410
+ void online_presence_submit(long task_index)
+ {
+-	s_type_9df9da *task = online_task_try_get(task_index);
++	s_type_9df9da *task = (s_type_9df9da *)datum_get_inlined(g_4cf78c, task_index);
+ 
+ 	if (task && online_logon_connected())
+ 		XOnlinePresenceSubmit((XONLINETASK_HANDLE)task->handle);
+@@ -243,7 +243,7 @@ void online_presence_submit(long task_index)
+ // @retail 0x8c470
+ void online_presence_get_latest(long task_index, DWORD group_id, DWORD count, XONLINE_PRESENCE *presences)
+ {
+-	s_type_9df9da *task = online_task_try_get(task_index);
++	s_type_9df9da *task = (s_type_9df9da *)datum_get_inlined(g_4cf78c, task_index);
+ 
+ 	memset(presences, 0, count * sizeof(XONLINE_PRESENCE));
+ 	if (task && online_logon_connected())
+@@ -266,7 +266,7 @@ bool online_title_is_this_title(DWORD title_id)
+ // @retail 0x8c550
+ void online_presence_task_clear(long task_index)
+ {
+-	s_type_9df9da *task = online_task_try_get(task_index);
++	s_type_9df9da *task = (s_type_9df9da *)datum_get_inlined(g_4cf78c, task_index);
+ 
+ 	if (task && online_logon_connected())
+ 		XOnlinePresenceClear((XONLINETASK_HANDLE)task->handle);
+diff --git a/src/online_result_cache.cpp b/src/online_result_cache.cpp
+index 7f273550c..391734790 100644
+--- a/src/online_result_cache.cpp
++++ b/src/online_result_cache.cpp
+@@ -88,7 +88,7 @@ void online_result_cache_start(void)
+ // @retail 0xb3720
+ void online_result_cache_update(void)
+ {
+-    s_type_9df9da *task = online_task_try_get(g_510584);
++    s_type_9df9da *task = (s_type_9df9da *)datum_get_inlined(g_4cf78c, g_510584);
+     if (task && (task->flags & 4))
+         online_result_query_finish(task);
+ }
+@@ -123,7 +123,7 @@ long online_result_query_start(void)
+     long index = online_task_new_if_logged_on();
+     if (index != NONE)
+     {
+-        s_type_9df9da *task = online_task_try_get(index);
++        s_type_9df9da *task = (s_type_9df9da *)datum_get_inlined(g_4cf78c, index);
+         if (task)
+         {
+             dword attributes[8] = { 0, 0, 0x80200001, 0x24,
+diff --git a/src/online_session_search.cpp b/src/online_session_search.cpp
+index 0d56c6e89..3939a9461 100644
+--- a/src/online_session_search.cpp
++++ b/src/online_session_search.cpp
+@@ -32,7 +32,7 @@ static inline void free_block(void *block)
+ 		globals->count--;
+ }
+ 
+-static inline s_type_9df9da *online_task_try_and_get(long task_index)
++static __forceinline s_type_9df9da *online_task_try_and_get(long task_index)
+ {
+ 	s_type_9df9da *task = 0;
+ 	if (task_index != NONE)
+@@ -164,7 +164,7 @@ long online_match_search(s_range_input const *input);
+ // @retail 0x90160
+ bool function_90160(long task_index, s_match_result_data *result)
+ {
+-	s_type_9df9da *task = online_task_try_and_get(task_index);
++	s_type_9df9da *task = (s_type_9df9da *)datum_get_inlined(g_4cf78c, task_index);
+ 	bool success = false;
+ 	if (task && online_logon_connected() && (task->flags & 4))
+ 	{
+@@ -262,7 +262,7 @@ long online_match_session_delete(s_search_session const *session, bool *unavaila
+ 	long task_index = online_task_new_if_logged_on();
+ 	if (task_index != NONE)
+ 	{
+-		s_type_9df9da *task = online_task_try_and_get(task_index);
++		s_type_9df9da *task = (s_type_9df9da *)datum_get_inlined(g_4cf78c, task_index);
+ 		if (task)
+ 		{
+ 			HRESULT result = XOnlineMatchSessionDelete(((s_90021 const *)session)->field_10, NULL, (PXONLINETASK_HANDLE)&task->handle);
+@@ -862,7 +862,7 @@ local_3:
+ struct s_surface_description;
+ s_surface_description *function_192e60(long arg_0);
+ long function_193250(s_surface_description *arg_0);
+-long function_1931a0(long arg_0, s_surface_description *arg_1);
++long function_1931a0(s_surface_description *arg_1, long arg_0);
+ 
+ struct s_90880
+ {
+@@ -890,13 +890,7 @@ PRIVATE inline void *function_90891(long arg_0)
+ 	return local_1;
+ }
+ 
+-static __forceinline long function_90882(s_surface_description *description, long limit)
+-{
+-	return function_1931a0(limit, description);
+-}
+-
+ #pragma intrinsic(_ReadWriteBarrier)
+-#pragma inline_depth(0)
+ // @retail 0x90880
+ bool function_90880(s_session_search *arg_0, long arg_1, long arg_2, long arg_3, long arg_4, long arg_5, long arg_6, long arg_7, s_909ff const *arg_8, long arg_9)
+ {
+@@ -958,7 +952,7 @@ bool function_90880(s_session_search *arg_0, long arg_1, long arg_2, long arg_3,
+ 		arg_0->flag14 = local_1->field_0 == 5 || local_1->field_0 == 2 || local_1->field_0 == 4;
+ 		SEARCH_FLAG(arg_0, 0x15) = local_1->field_0 == 5;
+ 		SEARCH_LONG(arg_0, 0x18) = function_193250(local_0);
+-		long local_2 = function_90882(local_0, arg_4);
++		long local_2 = function_1931a0(local_0, arg_4);
+ 		long highest = local_2;
+ 		if (arg_5 >= local_2)
+ 			highest = arg_5;
+@@ -1024,7 +1018,6 @@ bool function_90880(s_session_search *arg_0, long arg_1, long arg_2, long arg_3,
+ 	}
+ 	return arg_0->active;
+ }
+-#pragma inline_depth(255)
+ #pragma function(_ReadWriteBarrier)
+ 
+ // @retail 0x90840
+diff --git a/src/online_tasks.cpp b/src/online_tasks.cpp
+index 391acb358..89f37fd2f 100644
+--- a/src/online_tasks.cpp
++++ b/src/online_tasks.cpp
+@@ -41,7 +41,7 @@ void online_tasks_initialize(void)
+ // @retail 0x6b5d0
+ long online_task_poll(long task_index)
+ {
+-	s_type_9df9da *task = online_task_try_get(task_index);
++	s_type_9df9da *task = (s_type_9df9da *)datum_get_inlined(g_4cf78c, task_index);
+ 
+ 	long status;
+ 
+@@ -324,14 +324,14 @@ void online_tasks_dispose(void)
+ // @retail 0x6b910
+ s_type_9df9da *function_6b910(long task_index)
+ {
+-	return online_task_try_get(task_index);
++	return (s_type_9df9da *)datum_get_inlined(g_4cf78c, task_index);
+ }
+ 
+ // @retail 0x6ba80
+ long online_task_get_title(long task_index)
+ {
+ 	long result = 0;
+-	s_type_9df9da *task = online_task_try_get(task_index);
++	s_type_9df9da *task = (s_type_9df9da *)datum_get_inlined(g_4cf78c, task_index);
+ 
+ 	if (task)
+ 	{
+@@ -484,7 +484,7 @@ long online_task_get_title(long task_index)
+ long online_task_get_description(long task_index)
+ {
+ 	long result = 0;
+-	s_type_9df9da *task = online_task_try_get(task_index);
++	s_type_9df9da *task = (s_type_9df9da *)datum_get_inlined(g_4cf78c, task_index);
+ 
+ 	if (task)
+ 	{
+@@ -754,7 +754,7 @@ HRESULT online_task_update(s_type_9df9da *task)
+ // @retail 0x6b640
+ void function_6b640(long task_index)
+ {
+-	s_type_9df9da *task = online_task_try_get(task_index);
++	s_type_9df9da *task = (s_type_9df9da *)datum_get_inlined(g_4cf78c, task_index);
+ 	if (task)
+ 	{
+ 		void *handle = task->handle;
+diff --git a/src/online_teams.cpp b/src/online_teams.cpp
+index 202b52b58..c162e50e5 100644
+--- a/src/online_teams.cpp
++++ b/src/online_teams.cpp
+@@ -15,7 +15,7 @@
+    range next to 0xabc70) */
+ 
+ /* online_task_try_get with the salt taken first */
+-static inline s_type_9df9da *online_task_try_get_salted(long task_index)
++static __forceinline s_type_9df9da *online_task_try_get_salted(long task_index)
+ {
+ 	s_type_9df9da *result = 0;
+ 
+@@ -46,7 +46,7 @@ long online_team_delete(XUID const *team, long controller_index)
+ 
+ 	if (task_index != NONE)
+ 	{
+-		s_type_9df9da *task = online_task_try_get(task_index);
++		s_type_9df9da *task = (s_type_9df9da *)datum_get_inlined(g_4cf78c, task_index);
+ 
+ 		if (task)
+ 		{
+@@ -75,7 +75,7 @@ long online_team_answer_recruit(XUID const *team, long controller_index, long an
+ 
+ 	if (task_index != NONE)
+ 	{
+-		s_type_9df9da *task = online_task_try_get_salted(task_index);
++		s_type_9df9da *task = (s_type_9df9da *)datum_get_inlined(g_4cf78c, task_index);
+ 
+ 		if (task)
+ 		{
+@@ -120,7 +120,7 @@ long online_team_member_set_rank(long controller_index, XUID const *team, XONLIN
+ 
+ 	if (task_index != NONE)
+ 	{
+-		s_type_9df9da *task = online_task_try_get_salted(task_index);
++		s_type_9df9da *task = (s_type_9df9da *)datum_get_inlined(g_4cf78c, task_index);
+ 
+ 		if (task)
+ 		{
+@@ -165,7 +165,7 @@ long online_team_member_remove(long controller_index, XUID const *team, XUID con
+ 
+ 	if (task_index != NONE)
+ 	{
+-		s_type_9df9da *task = online_task_try_get(task_index);
++		s_type_9df9da *task = (s_type_9df9da *)datum_get_inlined(g_4cf78c, task_index);
+ 
+ 		if (task)
+ 		{
+@@ -191,7 +191,7 @@ long online_team_member_remove(long controller_index, XUID const *team, XUID con
+ // @retail 0xabd00
+ void online_teams_enumerate_get_results(long task_index, DWORD *count, XUID *teams)
+ {
+-	s_type_9df9da *task = online_task_try_get_salted(task_index);
++	s_type_9df9da *task = (s_type_9df9da *)datum_get_inlined(g_4cf78c, task_index);
+ 	DWORD result = 0;
+ 
+ 	if (task && online_logon_connected())
+@@ -211,7 +211,7 @@ void online_teams_enumerate_get_results(long task_index, DWORD *count, XUID *tea
+ // @retail 0xabdb0
+ void online_team_get_details(long task_index, XUID const *team, XONLINE_TEAM *details)
+ {
+-	s_type_9df9da *task = online_task_try_get_salted(task_index);
++	s_type_9df9da *task = (s_type_9df9da *)datum_get_inlined(g_4cf78c, task_index);
+ 
+ 	memset(details, 0, sizeof(XONLINE_TEAM));
+ 	if (task && online_logon_connected())
+@@ -233,7 +233,7 @@ long online_team_create(long controller_index, XONLINE_TEAM_PROPERTIES const *pr
+ 
+ 	if (task_index != NONE)
+ 	{
+-		s_type_9df9da *task = online_task_try_get_salted(task_index);
++		s_type_9df9da *task = (s_type_9df9da *)datum_get_inlined(g_4cf78c, task_index);
+ 
+ 		if (task)
+ 		{
+@@ -266,7 +266,7 @@ long online_team_members_enumerate(long controller_index, XUID const *team)
+ 
+ 	if (task_index != NONE)
+ 	{
+-		s_type_9df9da *task = online_task_try_get_salted(task_index);
++		s_type_9df9da *task = (s_type_9df9da *)datum_get_inlined(g_4cf78c, task_index);
+ 
+ 		if (task)
+ 		{
+@@ -291,7 +291,7 @@ long online_team_members_enumerate(long controller_index, XUID const *team)
+ // @retail 0xac1b0
+ void online_team_members_enumerate_get_results(long task_index, DWORD *count, XUID *members)
+ {
+-	s_type_9df9da *task = online_task_try_get_salted(task_index);
++	s_type_9df9da *task = (s_type_9df9da *)datum_get_inlined(g_4cf78c, task_index);
+ 	DWORD result = 0;
+ 
+ 	if (task && online_logon_connected() && online_task_poll(task_index) == 2)
+@@ -307,7 +307,7 @@ void online_team_members_enumerate_get_results(long task_index, DWORD *count, XU
+ // @retail 0xac250
+ void online_team_member_get_details(long task_index, XUID const *arg_9da427, XONLINE_TEAM_MEMBER *member)
+ {
+-	s_type_9df9da *task = online_task_try_get_salted(task_index);
++	s_type_9df9da *task = (s_type_9df9da *)datum_get_inlined(g_4cf78c, task_index);
+ 
+ 	memset(member, 0, sizeof(XONLINE_TEAM_MEMBER));
+ 	if (task && online_logon_connected() && online_task_poll(task_index) == 2)
+diff --git a/src/projectiles.cpp b/src/projectiles.cpp
+index 132dc5460..33e262d2a 100644
+--- a/src/projectiles.cpp
++++ b/src/projectiles.cpp
+@@ -194,7 +194,7 @@ PRIVATE inline real projectile_difficulty_scale()
+ 
+ /* a vector's length, and the vector made unit length (left alone when it's
+    too short) */
+-PRIVATE inline real projectile_normalize(vector3f *v)
++PRIVATE __forceinline real projectile_normalize(vector3f *v)
+ {
+ 	real magnitude = (real)sqrt(v->j * v->j + v->k * v->k + v->i * v->i);
+ 
+diff --git a/src/unit_animation_access.cpp b/src/unit_animation_access.cpp
+index b863ca1e5..9a86a2928 100644
+--- a/src/unit_animation_access.cpp
++++ b/src/unit_animation_access.cpp
+@@ -31,6 +31,16 @@ bool unit_animation_periodic_layer_active(long unit_index)
+ 	return control->periodic_layer.periodic_animation.index != NONE && (fading || due);
+ }
+ 
++/* the time a channel has played, in seconds (none when it plays nothing) */
++static inline void channel_elapsed_seconds_get(c_animation_channel const *channel, real *elapsed)
++{
++	real time = 0.0f;
++
++	if (channel->graph_tag_index != NONE && channel->animation_id.index != NONE)
++		time = channel->frame_position * (1.0f / 30.0f);
++	*elapsed = time;
++}
++
+ /* the base channel's time in seconds, and its animation's length */
+ // @retail 0x10f690
+ real function_10f690(long unit_index, real *duration)
+@@ -48,9 +58,8 @@ real function_10f690(long unit_index, real *duration)
+ 		*duration = length;
+ 	}
+ 
+-	real time = 0.0f;
+-	if (channel->graph_tag_index != NONE && channel->animation_id.index != NONE)
+-		time = channel->frame_position * (1.0f / 30.0f);
++	real time;
++	channel_elapsed_seconds_get(channel, &time);
+ 	return time;
+ }
+ 
+@@ -125,9 +134,8 @@ long function_10f720(long unit_index, bool first)
+ 		if (event_frame == NONE)
+ 			return 0;
+ 
+-		real time = 0.0f;
+-		if (channel->graph_tag_index != NONE && channel->animation_id.index != NONE)
+-			time = channel->frame_position * (1.0f / 30.0f);
++		real time;
++		channel_elapsed_seconds_get(channel, &time);
+ 
+ 		real frame_real = time * 30.0f;
+ 		long current_frame;
+diff --git a/src/unit_object_type.cpp b/src/unit_object_type.cpp
+index fa876cd1e..011676604 100644
+--- a/src/unit_object_type.cpp
++++ b/src/unit_object_type.cpp
+@@ -28,6 +28,7 @@ unknown_0cd660.cpp, unknown_0d0690.cpp, unknown_0d0e00.cpp). */
+ #include "unknown_1e1f20.h"
+ #include "vector_products.h"
+ #include "vector2f_normalize.h"
++#include "unit_equipment.h"
+ #include "axis_rotation.h"
+ #include "object_tag_definitions.h"
+ #include "unit_motion.h"
+@@ -1031,19 +1032,6 @@ short function_cccd0(long unit_index, short grenade_type, short delta)
+ 	return unit->grenade_counts[grenade_type];
+ }
+ 
+-/* deletes the object +0x238 names */
+-// @retail 0xccd20
+-void function_ccd20(long unit_index)
+-{
+-	s_unit *unit = UNIT_GET(unit_index);
+-
+-	if (unit->unknown238 != NONE)
+-	{
+-		function_b8540(unit->unknown238);
+-		unit->unknown238 = NONE;
+-	}
+-}
+-
+ /* the unit's first empty weapon slot, or NONE */
+ // @retail 0xcd620
+ short function_cd620(long unit_index)
+@@ -1165,7 +1153,7 @@ void __stdcall function_c4880(long unit_index)
+ 	unit->current_weapon_index = NONE;
+ 	unit->next_weapon_index = NONE;
+ 	function_ccf20(unit_index);
+-	function_ccd20(unit_index);
++	unit_delete_equipment(unit_index);
+ }
+ 
+ /* outside mode 4: steps the unit's 4-bit counter at +0x210 and marks the
+@@ -2761,7 +2749,7 @@ void __stdcall function_c42e0(long unit_index, void const *placement)
+ 		function_d6800(unit_index, g_467420, false, false);
+ 		function_d6a70(unit_index);
+ 		function_ccff0(unit_index);
+-		function_ccd20(unit_index);
++		unit_delete_equipment(unit_index);
+ 		*(word *)unit->grenade_counts = 0;
+ 		function_caa60(unit_index, NONE, 0, true, false);
+ 		function_bd020(unit_index);
+diff --git a/src/unknown_01e930.cpp b/src/unknown_01e930.cpp
+index 621b32c2e..64a21399b 100644
+--- a/src/unknown_01e930.cpp
++++ b/src/unknown_01e930.cpp
+@@ -95,7 +95,7 @@ void *__stdcall function_3e3c90(void *a);
+ 
+ /* the shared body of function_155e50, which retail inlines into
+    the memory callbacks */
+-PRIVATE inline void bink_update_memory_available(void)
++PRIVATE __forceinline void bink_update_memory_available(void)
+ {
+ 	MEMORYSTATUS status;
+ 
+diff --git a/src/unknown_0350e0.cpp b/src/unknown_0350e0.cpp
+index 487730ee2..b89b1c254 100644
+--- a/src/unknown_0350e0.cpp
++++ b/src/unknown_0350e0.cpp
+@@ -5156,7 +5156,7 @@ extern long g_4ba050;
+ long __stdcall function_3ddd0(long object_index);
+ 
+ // The level byte cached for the current view: the read counterpart of function_4c640.
+-PRIVATE inline signed char cached_level_4c450(long object_index)
++PRIVATE __forceinline signed char cached_level_4c450(long object_index)
+ {
+     signed char result = -1;
+     if (g_4ba050 >= 0 && g_4ba050 < 4)
+diff --git a/src/unknown_054fe0.cpp b/src/unknown_054fe0.cpp
+index 2a2209b61..6735240b1 100644
+--- a/src/unknown_054fe0.cpp
++++ b/src/unknown_054fe0.cpp
+@@ -1538,7 +1538,6 @@ struct s_66050
+ };
+ 
+ #pragma optimize("t", on)
+-#pragma inline_depth(0)
+ struct s_type_66052
+ {
+  byte unknown00[0xac];
+@@ -1652,7 +1651,6 @@ long function_66050(c_class_58d20 *session, long variant_index)
+ local_66050:
+  return result;
+ }
+-#pragma inline_depth(8)
+ #pragma optimize("", on)
+ 
+ // @retail 0x63e90
+diff --git a/src/unknown_058dd0.cpp b/src/unknown_058dd0.cpp
+index 03cbb30ca..d87181932 100644
+--- a/src/unknown_058dd0.cpp
++++ b/src/unknown_058dd0.cpp
+@@ -947,7 +947,6 @@ local_0:
+ 	return true;
+ }
+ 
+-#pragma inline_depth(0)
+ // @retail 0x6dcc0
+ bool c_session_client::function_06dcc0(s_session_remote *remote)
+ {
+@@ -962,7 +961,6 @@ bool c_session_client::function_06dcc0(s_session_remote *remote)
+ 	}
+ 	return result;
+ }
+-#pragma inline_depth(255)
+ 
+ // @retail 0x70160
+ long function_70160(c_class_58d20 *session)
+diff --git a/src/unknown_059ad0.cpp b/src/unknown_059ad0.cpp
+index b0a6dff3a..171b17ce3 100644
+--- a/src/unknown_059ad0.cpp
++++ b/src/unknown_059ad0.cpp
+@@ -2180,7 +2180,7 @@ void network_session_host_leave(c_class_58d20 *session, bool leave, long peer_in
+ 	}
+ }
+ 
+-static inline long network_session_time_since(long time)
++static __forceinline long network_session_time_since(long time)
+ {
+ 	return network_session_time_now() - time;
+ }
+diff --git a/src/unknown_06b590.cpp b/src/unknown_06b590.cpp
+index f655b5ee0..306826adb 100644
+--- a/src/unknown_06b590.cpp
++++ b/src/unknown_06b590.cpp
+@@ -314,7 +314,7 @@ long function_6c8b0(long controller, XONLINE_USER *user)
+      users[i] = *(const XONLINE_USER *)((const byte *)&g_54e8e0[i] + 0x470);
+    }
+    long index = online_task_new_if_logged_on();
+-   s_type_9df9da *task = online_task_try_get(index);
++   s_type_9df9da *task = (s_type_9df9da *)datum_get_inlined(g_4cf78c, index);
+    if (task)
+    {
+     g_50944f = false;
+@@ -425,7 +425,7 @@ static __forceinline void function_6cc12(long controller)
+ 
+ static __forceinline s_type_9df9da *function_6cc14(long index)
+ {
+- return online_task_try_get(index);
++ return (s_type_9df9da *)datum_get_inlined(g_4cf78c, index);
+ }
+ 
+ // @retail 0x6cc10
+diff --git a/src/unknown_06d4c0.cpp b/src/unknown_06d4c0.cpp
+index 329ef26c1..40a6eb871 100644
+--- a/src/unknown_06d4c0.cpp
++++ b/src/unknown_06d4c0.cpp
+@@ -51,7 +51,7 @@ bool __stdcall function_5c720(c_class_58d20 *session, const s_session_member_ide
+  long timeout, const s_session_id *id, long *reason);
+ 
+ /* the milliseconds since a machine time (g_51054c while g_510548 is set, else the tick count) */
+-static inline long network_session_time_since(long time)
++static __forceinline long network_session_time_since(long time)
+ {
+  long now = g_510548 ? g_51054c : GetTickCount();
+  return now - time;
+diff --git a/src/unknown_072db0.cpp b/src/unknown_072db0.cpp
+index fd6263bf2..edb858db6 100644
+--- a/src/unknown_072db0.cpp
++++ b/src/unknown_072db0.cpp
+@@ -1146,9 +1146,8 @@ struct s_member_quality_collection;
+ bool function_7e210(c_class_58d20 *session, s_matchmaking_ratings *ratings);
+ void function_7e100(long current, const s_member_quality_collection *collection,
+ 	long *selected, long *first, long *second, long *level);
+-long function_1931a0(long count, s_surface_description *variant);
++long function_1931a0(s_surface_description *variant, long count);
+ 
+-#pragma inline_depth(0)
+ // MiniMax B (11-05): no new form, no lower score (6); the elapsed-store forms (a named local for the difference, the start read inlined, a named local for the clock read) match on the reduced image and stay at 6 in the full build; all six differences follow from 0x7e210's full-image convention (ours reads the session from the stack, retail passes it in EAX), which also orders the elapsed store after the stack cleanup and shifts the later calls; 0x7e210 has three call sites and sits in src/unknown_07a9a0.cpp, which is not this lane's file.
+ // Matches retail (coordinator 11-16, lane 5 r188's lead): with 0x7e210's group-highest scan through 0x631f0 the session
+ // reaches 0x7e210 in EAX. Earlier 6 (was 6): BLOCKED-BY 0x7e210: everything else matches. Still differed: the
+@@ -1296,7 +1295,7 @@ void function_73530(c_helper_a *helper, void *description)
+ 		*(long *)(output + 0x68) = ratings[0x35c / 4];
+ 		*(long *)(output + 0x6c) = ratings[0x360 / 4];
+ 		if (minimum != NONE)
+-			*(long *)(output + 0x84) = minimum > function_1931a0(ratings[1], variant) ? minimum : function_1931a0(ratings[1], variant);
++			*(long *)(output + 0x84) = minimum > function_1931a0(variant, ratings[1]) ? minimum : function_1931a0(variant, ratings[1]);
+ 		else
+ 			*(long *)(output + 0x84) = NONE;
+ 		*(long *)(output + 0x64) = available;
+@@ -1315,7 +1314,6 @@ void function_73530(c_helper_a *helper, void *description)
+ 		}
+ 	}
+ }
+-#pragma inline_depth(255)
+ 
+ #include "bitstream.h"
+ struct s_session_description_payload;
+@@ -1376,7 +1374,6 @@ struct s_rating_summary
+     char name[64];
+ };
+ 
+-#pragma inline_depth(0)
+ // @retail 0x741f0
+ void __stdcall function_741f0(s_match_player_rating_collection *collection, s_query_batch *batch)
+ {
+@@ -1495,7 +1492,6 @@ void __stdcall function_741f0(s_match_player_rating_collection *collection, s_qu
+     }
+     function_739a0(NONE, key);
+ }
+-#pragma inline_depth(255)
+ 
+ void function_80940(long record_capacity, s_cache_property_record *records,
+     long property_capacity, s_cache_property *properties, long buffer_capacity,
+diff --git a/src/unknown_075fc0.cpp b/src/unknown_075fc0.cpp
+index 41d31ad5f..b64670261 100644
+--- a/src/unknown_075fc0.cpp
++++ b/src/unknown_075fc0.cpp
+@@ -22,7 +22,7 @@ struct s_75fc0_counter
+ 	long field_470;
+ 	byte field_474[4];
+ 	__int64 field_478;
+-	inline bool is_behind(long step, __int64 limit) const { return field_478 + step <= limit; }
++	__forceinline bool is_behind(long step, __int64 limit) const { return field_478 + step <= limit; }
+ };
+ 
+ struct s_75fc0
+diff --git a/src/unknown_07a9a0.cpp b/src/unknown_07a9a0.cpp
+index 2589591e7..1a63f1761 100644
+--- a/src/unknown_07a9a0.cpp
++++ b/src/unknown_07a9a0.cpp
+@@ -966,7 +966,7 @@ extern s_game_variant_globals g_47d8f4;
+ extern s_surface_description g_551ae8[16];
+ s_surface_description *function_192e60(long index);
+ bool function_1934f0(s_surface_description *variant);
+-long function_1931a0(long count, s_surface_description *variant);
++long function_1931a0(s_surface_description *variant, long count);
+ long function_193250(s_surface_description *variant);
+ long function_1932c0(s_surface_description *variant);
+ long function_193300(s_surface_description *variant);
+@@ -1642,7 +1642,7 @@ static inline long ratings_party_spread(s_surface_description *variant)
+ // 0xb0 and the scores to 911 or higher. The opening lookup still expands.
+ // M3 lane 16 r152 (fast with this file's functions, 0x193300's file, 0x73530, 0x71730, 0x6fa60, 0x63220, 0x631f0,
+ // 0x72330, 0x705f0 and 0x73360; control 871 with 63 others matched; plain confirmed). Kept: the clamp's call passing the
+-// group's highest rating, `function_1931a0(highest, rating_variant)`, 871 at 2780 bytes (one `mov ecx, eax` more, the
++// group's highest rating, `function_1931a0(rating_variant, highest)`, 871 at 2780 bytes (one `mov ecx, eax` more, the
+ // same count): retail's call at 0x7e4a9 has that rating in ECX and the matched 0x63220, whose body this loop is, passes
+ // it too, so the earlier `lower` argument was a behaviour difference (lane 7 r172's reading), not a form. Tried: the
+ // balance result as `if (!balance_teams_by_count(...)) result = false;` 905 (2752 B); grouped case labels in 0x193300's
+@@ -3100,7 +3100,7 @@ bool function_7e210(c_class_58d20 *session, s_matchmaking_ratings *out)
+ 				{
+ 					long lower = highest;
+ 					while (lower > 0 && rating_variant->field_51c[lower - 1] >= highest) lower--;
+-					if (adjusted <= lower) adjusted = function_1931a0(highest, rating_variant);
++					if (adjusted <= lower) adjusted = function_1931a0(rating_variant, highest);
+ 				}
+ 			}
+ 		}
+diff --git a/src/unknown_07aec0.cpp b/src/unknown_07aec0.cpp
+index 6fbc9d89d..e99832e72 100644
+--- a/src/unknown_07aec0.cpp
++++ b/src/unknown_07aec0.cpp
+@@ -55,6 +55,8 @@ bool function_7af40(s_type_99af70 const *address)
+ 		switch (address->address_length)
+ 		{
+ 		case NONE:
++			result = address->ipv4_address != 0;
++			break;
+ 		case k_ipv4_address_length:
+ 			result = address->ipv4_address != 0;
+ 			break;
+diff --git a/src/unknown_07f190.cpp b/src/unknown_07f190.cpp
+index 54beb8999..b0a65e990 100644
+--- a/src/unknown_07f190.cpp
++++ b/src/unknown_07f190.cpp
+@@ -220,7 +220,7 @@ void function_7f070(void)
+ /* stores a bandwidth estimate in the observer, pinned between the observer's
+    minimum and 0x100000 (0x100000 and reliable when there is no estimate),
+    and restarts its bandwidth measurement */
+-static inline void observer_pin_rate(s_network_observer *observer, long bandwidth, bool reliable)
++static __forceinline void observer_pin_rate(s_network_observer *observer, long bandwidth, bool reliable)
+ {
+ 	if (bandwidth == NONE)
+ 	{
+diff --git a/src/unknown_092220.cpp b/src/unknown_092220.cpp
+index f36257c70..af87472c2 100644
+--- a/src/unknown_092220.cpp
++++ b/src/unknown_092220.cpp
+@@ -12,7 +12,7 @@ HRESULT online_task_continue(s_type_9df9da *task);
+ long online_task_new_if_logged_on(void);
+ void function_6b640(long task_index);
+ 
+-static inline s_type_9df9da *online_task_try_and_get(long task_index)
++static __forceinline s_type_9df9da *online_task_try_and_get(long task_index)
+ {
+ 	s_type_9df9da *task = 0;
+ 	if (task_index != NONE)
+@@ -118,7 +118,7 @@ long online_stats_write(XONLINE_STAT_SPEC const *specs, word count)
+ // @retail 0x92450
+ bool online_stats_write_succeeded(long task_index)
+ {
+-	s_type_9df9da *task = online_task_try_and_get(task_index);
++	s_type_9df9da *task = (s_type_9df9da *)datum_get_inlined(g_4cf78c, task_index);
+ 	bool result = false;
+ 	if (task && online_logon_connected() && (task->flags & 6))
+ 	{
+@@ -137,7 +137,7 @@ long online_round_register(bool free_for_all, XNKID const *session_id, ULONGLONG
+ 	long task_index = online_task_new_if_logged_on();
+ 	if (task_index != NONE)
+ 	{
+-		s_type_9df9da *task = online_task_try_and_get(task_index);
++		s_type_9df9da *task = (s_type_9df9da *)datum_get_inlined(g_4cf78c, task_index);
+ 		if (task)
+ 		{
+ 			XONLINE_ARB_ID id;
+@@ -307,7 +307,7 @@ long online_round_report(XNKID const *session_id, ULONGLONG const *round_key, lo
+ 	if (count <= 1000)
+ 	{
+ 		task_index = function_925c2();
+-		s_type_9df9da *task = online_task_try_and_get(task_index);
++		s_type_9df9da *task = (s_type_9df9da *)datum_get_inlined(g_4cf78c, task_index);
+ 		if (task)
+ 		{
+ 			XONLINE_ARB_ID id;
+@@ -336,7 +336,7 @@ done:
+ bool online_task_service_unavailable(long task_index)
+ {
+ 	bool result = false;
+-	s_type_9df9da *task = online_task_try_and_get(task_index);
++	s_type_9df9da *task = (s_type_9df9da *)datum_get_inlined(g_4cf78c, task_index);
+ 	if (online_task_continue(task) == 0x8015b108)
+ 		result = true;
+ 	return result;
+@@ -349,7 +349,7 @@ long online_round_extend(XNKID const *session_id, ULONGLONG const *round_key, wo
+ 	long local_0 = task_index;
+ 	if (task_index != NONE)
+ 	{
+-		s_type_9df9da *task = online_task_try_and_get(task_index);
++		s_type_9df9da *task = (s_type_9df9da *)datum_get_inlined(g_4cf78c, task_index);
+ 		if (task)
+ 		{
+ 			XONLINE_ARB_ID id;
+diff --git a/src/unknown_0a4ab0.cpp b/src/unknown_0a4ab0.cpp
+index 095a8112d..8d8b235ff 100644
+--- a/src/unknown_0a4ab0.cpp
++++ b/src/unknown_0a4ab0.cpp
+@@ -20,7 +20,7 @@ static inline char *function_x91aa57(char *destination, char const *source, long
+ 	return destination;
+ }
+ 
+-static inline char *function_xf9f5fa(char *destination, char const *source, unsigned long size)
++static __forceinline char *function_xf9f5fa(char *destination, char const *source, unsigned long size)
+ {
+ 	unsigned long length = function_11c9a0(destination, size);
+ 	strncpy(destination + length, source, size - length);
+diff --git a/src/unknown_0aa4d0.cpp b/src/unknown_0aa4d0.cpp
+index 01ee24346..d8c255390 100644
+--- a/src/unknown_0aa4d0.cpp
++++ b/src/unknown_0aa4d0.cpp
+@@ -61,7 +61,7 @@ static inline real distance_sq3f(point3f const *p0, point3f const *p1)
+ 	return length_sq3f(&vector);
+ }
+ 
+-static inline real normalize3d(vector3f *v)
++static __forceinline real normalize3d(vector3f *v)
+ {
+ 	real m = (real)sqrt(v->i * v->i + v->j * v->j + v->k * v->k);
+ 	if (!(fabs(m) < 0.0001f))
+diff --git a/src/unknown_0abc70.cpp b/src/unknown_0abc70.cpp
+index c24ee199f..e22cdfc3c 100644
+--- a/src/unknown_0abc70.cpp
++++ b/src/unknown_0abc70.cpp
+@@ -17,7 +17,7 @@ long function_abc70(long controller_index, XUID const *xuid)
+ 
+ 	if (task_index != NONE)
+ 	{
+-		s_type_9df9da *task = online_task_try_get(task_index);
++		s_type_9df9da *task = (s_type_9df9da *)datum_get_inlined(g_4cf78c, task_index);
+ 
+ 		if (task)
+ 		{
+diff --git a/src/unknown_0b3d30.cpp b/src/unknown_0b3d30.cpp
+index e89c2b7d4..592b5bb56 100644
+--- a/src/unknown_0b3d30.cpp
++++ b/src/unknown_0b3d30.cpp
+@@ -75,7 +75,7 @@ void online_result_upload_record_failure(void);
+ // @retail 0xb45f0
+ long function_b45f0(long task_index, dword *total_size, dword *received_size)
+ {
+-    s_type_9df9da *task = online_task_try_get(task_index);
++    s_type_9df9da *task = (s_type_9df9da *)datum_get_inlined(g_4cf78c, task_index);
+     BYTE *received = 0;
+     ULONGLONG owner;
+     FILETIME creation;
+diff --git a/src/unknown_0ccd20.cpp b/src/unknown_0ccd20.cpp
+new file mode 100644
+index 000000000..ceac6c51f
+--- /dev/null
++++ b/src/unknown_0ccd20.cpp
+@@ -0,0 +1,12 @@
++// @flags /O2 /Gr
++/* UNKNOWN_0CCD20.CPP: deletes the equipment a unit carries. In its own /Ob1 file (as unknown_0cd660.cpp and
++   unknown_0e68c0.cpp): retail calls it out of line from 0x14f820. */
++
++#include "unit_equipment.h"
++
++/* deletes the object +0x238 names */
++// @retail 0xccd20
++void function_ccd20(long unit_index)
++{
++	unit_delete_equipment(unit_index);
++}
+diff --git a/src/unknown_124f90.cpp b/src/unknown_124f90.cpp
+index 537c342a6..83b48662d 100644
+--- a/src/unknown_124f90.cpp
++++ b/src/unknown_124f90.cpp
+@@ -1594,7 +1594,7 @@ void __stdcall function_127320(long sound_index, long reason)
+ 	sound_playback_delete(sound_index);
+ }
+ 
+-static inline short sound_definition_priority(s_sound_definition const *definition)
++static __forceinline short sound_definition_priority(s_sound_definition const *definition)
+ {
+ 	return ((s_sound_promotion_view *)sound_class_definition_get(definition->promotion_index))->priority;
+ }
+diff --git a/src/unknown_14b560.cpp b/src/unknown_14b560.cpp
+index eac0ff7bf..2e0623744 100644
+--- a/src/unknown_14b560.cpp
++++ b/src/unknown_14b560.cpp
+@@ -205,12 +205,20 @@ struct s_player
+ 	byte unknown34[0x38 - 0x34];
+ 	dword latched_buttons;
+ 	word latched_flags;
+-	byte unknown3e[0x84 - 0x3e];
++	byte unknown3e;
++	char melee_ticks;
++	char secondary_melee_ticks;
++	byte unknown41[0x84 - 0x41];
+ 	s_player_appearance appearance;
+ 	byte unknown8c[0x17c - 0x8c];
+ 	short field_17c;
+ 	short field_17e;
+-	byte unknown180[0x218 - 0x180];
++	byte unknown180[0x184 - 0x180];
++	long latched_object_index;
++	short latched_node_index;
++	byte unknown18a[2];
++	long latched_ticks;
++	byte unknown190[0x218 - 0x190];
+ 	short unknown218;
+ 	byte unknown21a[2];
+ };
+@@ -407,10 +415,39 @@ struct s_player_action_unknown4c
+ 	real unknown08;
+ };
+ 
++/* the buttons of a player's input as bits */
++struct s_player_action_buttons
++{
++	dword bit0 : 1;
++	dword unknown1 : 3;
++	dword bit4 : 1;
++	dword bit5 : 1;
++	dword unknown6 : 10;
++	dword bit16 : 1;
++	dword bit17 : 1;
++	dword unknown18 : 8;
++	dword bit26 : 1;
++	dword unknown27 : 1;
++	dword bit28 : 1;
++	dword unknown29 : 3;
++};
++
++/* a unit's weapon set: an identifier and the slots of its two weapons */
++struct s_unit_weapon_set
++{
++	short identifier;
++	char primary_index;
++	char secondary_index;
++};
++
+ /* the input of a player for one tick (0x5c bytes) */
+ struct s_player_action
+ {
+-	dword buttons;
++	union
++	{
++		dword buttons;
++		s_player_action_buttons button_bits;
++	};
+ 	real facing_yaw;
+ 	real facing_pitch;
+ 	real throttle_i;
+@@ -426,9 +463,16 @@ struct s_player_action
+ 		};
+ 		word flags;
+ 	};
+-	short unknown1e;
+-	char weapon_index;
+-	char grenade_index;
++	union
++	{
++		struct
++		{
++			short unknown1e;
++			char weapon_index;
++			char grenade_index;
++		};
++		s_unit_weapon_set weapon_set;
++	};
+ 	short unknown22;
+ 	short unknown24;
+ 	byte unknown26[2];
+@@ -2079,7 +2123,7 @@ void __stdcall function_14c090(long index, bool reuse, s_player_creation_record
+ struct s_target_candidate;
+ bool function_151c10(long, s_target_candidate *);
+ bool function_151c90(long, s_target_candidate *);
+-bool function_151940(long, s_target_candidate *, bool);
++bool function_151940(long, bool, s_target_candidate *);
+ bool function_151aa0(long, bool);
+ bool function_151b80(long, bool);
+ bool function_0c7070(long);
+@@ -2093,27 +2137,101 @@ bool function_1012c0(long);
+ bool function_101300(long);
+ bool function_101340(long);
+ bool function_101160(long);
++bool function_101240(long);
+ bool unit_animation_control_channel_playing(long);
+ bool function_cc3c0(long);
+ bool function_e4050(long);
+ s_object *function_bae20(long, dword);
+ point3f *function_b9dd0(long, point3f *);
+ 
+-static __forceinline long player_current_weapon(long unit_index, long hand)
++#include "unknown_1e1f20.h"
++#include "units.h"
++
++/* the item flags of a weapon's definition read below */
++struct s_weapon_definition_flags_view
+ {
+-    byte *unit = object_get_unchecked(unit_index);
+-    short slot = *(signed char *)(unit + 0x212 + hand);
+-    return slot == NONE ? NONE : *(long *)(unit + 0x218 + slot*4);
+-}
+-static __forceinline void player_clear_weapon_view(s_player *record)
++	byte unknown000[0x12c];
++	dword unknown0 : 3;
++	dword flag3 : 1;
++	dword unknown4 : 8;
++	dword flag12 : 1;
++	dword unknown13 : 19;
++};
++
++/* a weapon a unit holds */
++struct s_held_weapon
+ {
+-    short user = record->user_index;
+-    if (user != NONE)
+-    {
+-        byte *view = (byte *)g_4ed284 + user*0x94 + 0x14;
+-        if (view[0x8e]) view[0x8f] = true;
+-        *(short *)(view + 0x28) = NONE;
+-    }
++	long definition_index;
++};
++
++#define HELD_WEAPON_DEFINITION(object) \
++	((s_weapon_definition_flags_view *)g_4e3b44[((s_held_weapon *)(object))->definition_index & 0xffff].bytes)
++
++/* the unit fields 0x14f820 reads */
++struct s_acting_unit
++{
++	long definition_index;
++	byte unknown004[0x14 - 0x4];
++	long parent_index;
++	byte unknown018[0xaa - 0x18];
++	byte type;
++	byte unknown0ab[0x1c8 - 0xab];
++	long target_object_index;
++	byte unknown1cc[0x1e4 - 0x1cc];
++	real unknown1e4;
++	byte unknown1e8[0x1fc - 0x1e8];
++	short seat_index;
++	byte unknown1fe[0x212 - 0x1fe];
++	char current_weapon_index;
++	char next_weapon_index;
++	s_unit_weapon_set desired_weapon_set;
++	byte unknown218[0x238 - 0x218];
++	long equipment_index;
++	byte unknown23c[0x240 - 0x23c];
++	char grenade_type;
++};
++
++/* the globals tag's player control block */
++struct s_player_control_settings
++{
++	byte unknown00[0x20];
++	real ready_seconds;
++	real rest_seconds;
++	real rest_decay;
++	byte unknown2c[4];
++	real minimum_throttle;
++	real maximum_throttle_angle;
++};
++
++/* the view entries of g_4ed284 (0x94 bytes from +0x14) */
++struct s_player_view_entry
++{
++	byte unknown00[0x28];
++	short index;
++	byte unknown2a[0x8e - 0x2a];
++	bool flag8e;
++	bool flag8f;
++	byte unknown90[0x94 - 0x90];
++};
++
++struct s_player_view_globals
++{
++	byte unknown00[0x14];
++	s_player_view_entry entries[4];
++};
++
++static __forceinline void player_clear_weapon_view(s_player *player)
++{
++	short user_index = player->user_index;
++
++	if (user_index != NONE)
++	{
++		s_player_view_entry *view = &((s_player_view_globals *)g_4ed284)->entries[user_index];
++
++		if (view->flag8e)
++			view->flag8f = true;
++		view->index = NONE;
++	}
+ }
+ static __forceinline long player_round_ticks(real value)
+ {
+@@ -3272,209 +3390,276 @@ static __forceinline long player_round_ticks(real value)
+ // negated `&&` with its two increments swapped. Body unchanged at 649; still BLOCKED-BY 0xccd20 expanding here and
+ // 0xe68c0's file flags.
+ // @retail 0x14f820
+-void __stdcall function_14f820(long player_index, long unit_index, byte *input)
++void __stdcall function_14f820(long player_index, long unit_index, s_player_action *action)
+ {
+-    s_unit_request request_1b;
+-    s_unit_request request_16;
+-    byte *player;
+-    byte *unit;
+-    player = (byte *)player_get(player_index);
+-    unit = object_get_unchecked(unit_index);
+-    word &actions = *(word *)(input + 0x1c);
+-    dword &buttons = *(dword *)input;
+-    s_target_candidate *candidate = (s_target_candidate *)(input + 0x28);
+-    if ((actions & 4) && function_151c10(player_index, candidate))
+-    {
+-        player_get(player_index)->flags_word |= 0x10;
+-        input[0x1c] &= ~4;
+-    }
+-    if (actions & 2)
+-    {
+-        if (function_151c90(player_index, candidate))
+-        {
+-            player_get(player_index)->flags_word |= 0x10;
+-            actions &= 0xfffd;
+-        }
+-        if ((actions & 2) && function_151940(player_index, candidate, true))
+-        {
+-            player_get(player_index)->flags_word |= 0x10;
+-            actions &= 0xfffd;
+-        }
+-    }
+-    if ((actions & 0x20) && function_151940(player_index, candidate, false))
+-    {
+-        s_player *record = player_get(player_index);
+-        record->flags_word |= 0x20;
+-        player_clear_weapon_view(record);
+-        actions &= 0xfffd;
+-    }
+-    if ((actions & 0x80) && (function_151aa0(player_index, false) || function_151b80(player_index, false)))
+-    {
+-        s_player *record = player_get(player_index);
+-        record->flags_word |= 0x20;
+-        player_clear_weapon_view(record);
+-        input[0x1c] &= 0x7f;
+-    }
+-    if ((actions & 4) && (player_current_weapon(unit_index, 0) != NONE || player_current_weapon(unit_index, 1) != NONE))
+-    {
+-        buttons |= 0x10000000;
+-        function_a8dd0(unit_index);
+-        input[0x1c] &= ~4;
+-    }
+-    long parent_index = *(long *)(unit + 0x14);
+-    short seat_index = *(short *)(unit + 0x1fc);
+-    if (parent_index != NONE && seat_index != NONE)
+-    {
+-        byte *parent = object_get_unchecked(parent_index);
+-        s_unit_definition *definition = (s_unit_definition *)g_4e3b44[*(long *)parent & 0xffff].bytes;
+-        byte *seat = (byte *)definition->unit.seats.address + seat_index*0xb0;
+-        if ((bool)((*(dword *)seat >> 11) & 1) && !function_0c7070(unit_index) &&
+-            (g_4e6948->mode == 4 || !function_e68c0(unit_index, 0x1f)) && (buttons & 0x4000000))
+-            function_e68c0(unit_index, 0x16);
+-        if (actions & 6)
+-        {
+-            if (!function_0c7070(unit_index) || !(1.0f > function_10f690(unit_index, NULL)))
+-            {
+-                bool accepted = true;
+-                if (g_4e6948->mode == 4) function_a9390(unit_index);
+-                else accepted = function_e68c0(unit_index, 0x1d);
+-                if (accepted)
+-                {
+-                    player_get(player_index)->flags_word |= 0x10;
+-                    input[0x1c] &= ~6;
+-                }
+-            }
+-        }
+-    }
+-    if (g_4e6948->state == 2)
+-    {
+-        if (buttons & 0x80) function_1628f0(player_index, 5);
+-        if (buttons & 0x100) function_1628f0(player_index, 4);
+-    }
+-    if ((buttons & 0x10) && *(long *)(unit + 0x238) != NONE)
+-    {
+-        function_151ea0(player_index, *(long *)(unit + 0x238));
+-        function_ccd20(unit_index);
+-    }
+-    if (buttons & 0x60)
+-    {
+-        long weapon = player_current_weapon(unit_index, 0);
+-        bool lunge = false;
+-        bool allowed = false;
+-        if ((buttons & 0x40) && weapon != NONE)
+-        {
+-            if (function_1012c0(weapon))
+-            {
+-                long victim = *(long *)(unit + 0x1c8);
+-                if (*(real *)(unit + 0x1e4) >= 1.0f && function_bae20(victim, 3))
+-                {
+-                    point3f victim_position, unit_position;
+-                    function_b9dd0(victim, &victim_position);
+-                    function_b9dd0(unit_index, &unit_position);
+-                    real z = unit_position.z-victim_position.z;
+-                    real y = unit_position.y-victim_position.y;
+-                    real x = unit_position.x-victim_position.x;
+-                    if (z*z + y*y + x*x > 0.809999942779541f) lunge = true;
+-                }
+-                allowed = *(signed char *)(player + 0x3f) <= 0 && unit[0x212] == unit[0x216];
+-            }
+-            else if (function_101300(weapon)) allowed = true;
+-        }
+-        else if ((buttons & 0x20) && *(signed char *)(player + 0x40) <= 0)
+-        {
+-            if (!function_1012c0(weapon) || *(signed char *)(player + 0x3f) <= 0) allowed = true;
+-        }
+-        if (allowed)
+-        {
+-            long target = NONE;
+-            if (function_bae20(*(long *)(input + 0x30), 3)) target = *(long *)(input + 0x30);
+-            memset(&request_1b, 0, sizeof(request_1b));
+-            request_1b.type = 0x1b;
+-            *(short *)request_1b.arguments = (short)(lunge + 1);
+-            *(long *)(request_1b.arguments + 4) = target;
+-            if (function_e6900(unit_index, &request_1b) && lunge)
+-                player[0x3f] = (byte)game_seconds_to_ticks_round(1.1f);
+-        }
+-    }
+-    if (player_current_weapon(unit_index, 0) != NONE)
+-    {
+-        byte *definition = g_4e3b44[*(long *)object_get_unchecked(player_current_weapon(unit_index, 0)) & 0xffff].bytes;
+-        if ((bool)((*(dword *)(definition + 0x12c) >> 12) & 1)) buttons &= ~0x4000000;
+-    }
+-    if (buttons & 0x4000000)
+-    {
+-        memset(&request_16, 0, sizeof(request_16));
+-        request_16.type = 0x16;
+-        function_e6900(unit_index, &request_16);
+-    }
+-    byte *current = object_get_unchecked(unit_index);
+-    if (*(signed char *)(current + 0x212) != NONE && *(signed char *)(current + 0x213) != NONE)
+-        *(long *)(input + 0x1e) = *(long *)(unit + 0x214);
+-    else
+-    {
+-        long weapon = player_current_weapon(unit_index, 0);
+-        if (weapon != NONE)
+-        {
+-            byte *definition = g_4e3b44[*(long *)object_get_unchecked(weapon) & 0xffff].bytes;
+-            if ((bool)((*(dword *)(definition + 0x12c) >> 3) & 1))
+-            {
+-                *(long *)(input + 0x1e) = *(long *)(unit + 0x214);
+-                if (buttons & 0x4010000) function_151b80(player_index, true);
+-            }
+-        }
+-    }
+-    if (*(long *)(unit + 0x14) == NONE && g_4e6948->state != 2)
+-    {
+-        byte *settings = *(byte **)((byte *)g_4e034c + 0xf4);
+-        long first = game_seconds_to_ticks_round(*(real *)(settings + 0x20));
+-        long second = game_seconds_to_ticks_round(*(real *)(settings + 0x24));
+-        real decay = *(real *)(settings + 0x28);
+-        long weapon = player_current_weapon(unit_index, 0);
+-        bool local_85417d = weapon != NONE && function_101340(weapon);
+-        real angle = (real)atan2(*(real *)(input + 0x10), *(real *)(input + 0xc));
+-        bool moving = magnitude2d((vector2f const *)(input + 0xc)) > *(real *)(settings + 0x30) &&
+-            angle > *(real *)(settings + 0x34)*-0.01745329238474369f &&
+-            angle < *(real *)(settings + 0x34)*0.01745329238474369f;
+-        real remaining = *(short *)(player + 0x17c) - *(short *)(player + 0x17e)*decay;
+-        if (remaining < 0.0f) { *(short *)(player + 0x17c) = 0; *(short *)(player + 0x17e) = 0; }
+-        else if (remaining >= first+second) { *(short *)(player + 0x17c) = (short)(first+second); *(short *)(player + 0x17e) = 0; }
+-        dword activity = buttons;
+-        bool first_activity = unit_animation_control_channel_playing(unit_index) || *(short *)(input + 0x24) != *(signed char *)(unit + 0x240) || (activity & 0x10000001);
+-        bool second_activity = function_cc3c0(unit_index) || (activity & 0x4030031) || local_85417d;
+-        if (first_activity || second_activity)
+-        {
+-            long ticks = *(short *)(player + 0x17c) - player_round_ticks(*(short *)(player + 0x17e)*decay);
+-            *(short *)(player + 0x17c) = (short)(ticks < 0 ? 0 : ticks);
+-            *(short *)(player + 0x17e) = 0;
+-            if (first_activity) *(short *)(player + 0x17c) = (short)(*(short *)(player + 0x17c) > first ? first : *(short *)(player + 0x17c));
+-            if (second_activity) *(short *)(player + 0x17c) = 0;
+-        }
+-        if (unit[0xaa] != 0 || !function_e4050(unit_index))
+-        {
+-            if (moving) ++*(short *)(player + 0x17c);
+-            else ++*(short *)(player + 0x17e);
+-        }
+-    }
+-    else *(short *)(player + 0x17c) = *(short *)(player + 0x17e) = 0;
+-    long first_weapon = player_current_weapon(unit_index, 0);
+-    long second_weapon = player_current_weapon(unit_index, 1);
+-    long &target = *(long *)(player + 0x184);
+-    short &target_node = *(short *)(player + 0x188);
+-    long &target_age = *(long *)(player + 0x18c);
+-    if ((first_weapon != NONE && function_101160(first_weapon)) || (second_weapon != NONE && function_101160(second_weapon)))
+-    {
+-        if (*(long *)(input + 0x34) != NONE && !(input[0x4c] & 1))
+-        {
+-            target = *(long *)(input + 0x34);
+-            target_node = *(short *)(input + 0x38);
+-            target_age = 0;
+-        }
+-        else if (target != NONE && (real)++target_age * g_510c54->rate > 5.0f)
+-        {
+-            target = NONE; target_node = NONE; target_age = 0;
+-        }
+-    }
+-    else { target = NONE; target_node = NONE; target_age = 0; }
++	s_player *player = player_get(player_index);
++	s_acting_unit *unit = (s_acting_unit *)object_get_unchecked(unit_index);
++
++	if ((action->flags & 4) && function_151c10(player_index, (s_target_candidate *)&action->target))
++	{
++		s_player *record = player_get(player_index);
++		record->flags_word |= 0x10;
++		action->flags &= ~4;
++	}
++	if ((action->flags & 2) && function_151c90(player_index, (s_target_candidate *)&action->target))
++	{
++		s_player *record = player_get(player_index);
++		record->flags_word |= 0x10;
++		action->flags &= ~2;
++	}
++	if ((action->flags & 2) && function_151940(player_index, true, (s_target_candidate *)&action->target))
++	{
++		s_player *record = player_get(player_index);
++		record->flags_word |= 0x10;
++		action->flags &= ~2;
++	}
++	if ((action->flags & 0x20) && function_151940(player_index, false, (s_target_candidate *)&action->target))
++	{
++		s_player *record = player_get(player_index);
++		record->flags_word |= 0x20;
++		player_clear_weapon_view(record);
++		action->flags &= ~2;
++	}
++	if ((action->flags & 0x80) && (function_151aa0(player_index, false) || function_151b80(player_index, false)))
++	{
++		s_player *record = player_get(player_index);
++		record->flags_word |= 0x20;
++		player_clear_weapon_view(record);
++		action->flags &= ~0x80;
++	}
++	if ((action->flags & 4) &&
++		(unit_weapon_in_slot(unit_weapon_view_get(unit_index), unit_weapon_view_get(unit_index)->current_weapon_index) != NONE ||
++		 unit_weapon_in_slot(unit_weapon_view_get(unit_index), unit_weapon_view_get(unit_index)->next_weapon_index) != NONE))
++	{
++		action->buttons |= 0x10000000;
++		function_a8dd0(unit_index);
++		action->flags &= ~4;
++	}
++
++	if (unit->parent_index != NONE && unit->seat_index != NONE)
++	{
++		s_acting_unit *parent = (s_acting_unit *)object_get_unchecked(unit->parent_index);
++		s_unit_definition *definition = (s_unit_definition *)g_4e3b44[parent->definition_index & 0xffff].bytes;
++		s_unit_seat_definition const *seat = &((s_unit_seat_definition const *)definition->unit.seats.address)[unit->seat_index];
++
++		if (TEST_FIELD_BIT(seat->flags.bit11) && !function_0c7070(unit_index) &&
++			(g_4e6948->mode == 4 || !function_e68c0(unit_index, 0x1f)) &&
++			(action->buttons & 0x4000000))
++		{
++			function_e68c0(unit_index, 0x16);
++		}
++		if ((action->flags & 6) && (!function_0c7070(unit_index) || !(function_10f690(unit_index, NULL) < 1.0f)))
++		{
++			bool accepted = true;
++
++			if (g_4e6948->mode == 4)
++				function_a9390(unit_index);
++			else
++				accepted = function_e68c0(unit_index, 0x1d);
++			if (accepted)
++			{
++				s_player *record = player_get(player_index);
++				record->flags_word |= 0x10;
++				action->flags &= ~6;
++			}
++		}
++	}
++
++	if (g_4e6948->state == 2)
++	{
++		if (action->buttons & 0x80)
++			function_1628f0(player_index, 5);
++		if (action->buttons & 0x100)
++			function_1628f0(player_index, 4);
++	}
++	if ((action->buttons & 0x10) && unit->equipment_index != NONE)
++	{
++		function_151ea0(player_index, unit->equipment_index);
++		function_ccd20(unit_index);
++	}
++
++	if ((action->buttons & 0x20) || (action->buttons & 0x40))
++	{
++		long weapon_index = unit_weapon_in_slot(unit_weapon_view_get(unit_index), unit_weapon_view_get(unit_index)->current_weapon_index);
++		bool lunge = false;
++		bool reset_ticks = false;
++		bool allowed = false;
++
++		if ((action->buttons & 0x40) && weapon_index != NONE)
++		{
++			if (function_1012c0(weapon_index))
++			{
++				if (unit->unknown1e4 >= 1.0f && function_bae20(unit->target_object_index, 3))
++				{
++					point3f position;
++					point3f target_position;
++
++					function_b9dd0(unit->target_object_index, &target_position);
++					function_b9dd0(unit_index, &position);
++					vector3f delta;
++					vector3d_from_points3d(&target_position, &position, &delta);
++					if (length_sq3f(&delta) > 0.9f * 0.9f)
++					{
++						lunge = true;
++						reset_ticks = true;
++					}
++				}
++				allowed = player->melee_ticks <= 0 && unit->current_weapon_index == unit->desired_weapon_set.primary_index;
++			}
++			else if (function_101300(weapon_index))
++				allowed = true;
++		}
++		else if (action->buttons & 0x20)
++		{
++			if (player->secondary_melee_ticks <= 0 && (!function_1012c0(weapon_index) || player->melee_ticks <= 0))
++				allowed = true;
++		}
++		if (allowed)
++		{
++			s_unit_request request;
++			long target_index = NONE;
++
++			if (function_bae20(action->target.unknown08, 3))
++				target_index = action->target.unknown08;
++			memset(&request, 0, sizeof(request));
++			request.type = 0x1b;
++			request.type1b.mode = lunge ? 2 : 1;
++			request.type1b.target_index = target_index;
++			if (function_e6900(unit_index, &request) && reset_ticks)
++				player->melee_ticks = (char)game_seconds_to_ticks_round(1.1f);
++		}
++	}
++
++	if (unit_weapon_in_slot(unit_weapon_view_get(unit_index), unit_weapon_view_get(unit_index)->current_weapon_index) != NONE &&
++		TEST_FIELD_BIT(HELD_WEAPON_DEFINITION(object_get_unchecked(
++			unit_weapon_in_slot(unit_weapon_view_get(unit_index), unit_weapon_view_get(unit_index)->current_weapon_index)))->flag12))
++	{
++		action->buttons &= ~0x4000000;
++	}
++	if (action->buttons & 0x4000000)
++	{
++		s_unit_request request;
++
++		memset(&request, 0, sizeof(request));
++		request.type = 0x16;
++		function_e6900(unit_index, &request);
++	}
++
++	s_object_header_entry *headers = (s_object_header_entry *)g_4e0300->data;
++	s_acting_unit *held = (s_acting_unit *)headers[unit_index & 0xffff].object;
++
++	if (held->current_weapon_index != NONE && held->next_weapon_index != NONE)
++	{
++		action->weapon_set = unit->desired_weapon_set;
++	}
++	else
++	{
++		long weapon_index = unit_weapon_in_slot(unit_weapon_view_get(unit_index), unit_weapon_view_get(unit_index)->current_weapon_index);
++
++		if (weapon_index != NONE && TEST_FIELD_BIT(HELD_WEAPON_DEFINITION(headers[weapon_index & 0xffff].object)->flag3))
++		{
++			action->weapon_set = unit->desired_weapon_set;
++			if (action->buttons & 0x4010000)
++				function_151b80(player_index, true);
++		}
++	}
++
++	if (unit->parent_index == NONE && g_4e6948->state != 2)
++	{
++		s_player_control_settings *settings = *(s_player_control_settings **)((byte *)g_4e034c + 0xf4);
++		bool moving = false;
++		long ready_ticks = game_seconds_to_ticks_round(settings->ready_seconds);
++		long rest_ticks = game_seconds_to_ticks_round(settings->rest_seconds);
++		real decay = settings->rest_decay;
++		long weapon_index = unit_weapon_in_slot(unit_weapon_view_get(unit_index), unit_weapon_view_get(unit_index)->current_weapon_index);
++		bool weapon_busy = false;
++
++		if (weapon_index != NONE)
++			weapon_busy = function_101340(weapon_index);
++
++		real angle = (real)atan2(action->throttle_j, action->throttle_i);
++		real magnitude = magnitude2d((vector2f const *)&action->throttle_i);
++
++		if (magnitude > settings->minimum_throttle &&
++			angle > -settings->maximum_throttle_angle * 0.017453292f &&
++			angle < settings->maximum_throttle_angle * 0.017453292f)
++		{
++			moving = true;
++		}
++
++		real idle = (real)player->field_17e * decay;
++
++		if ((real)player->field_17c - idle < 0.0f)
++		{
++			player->field_17e = 0;
++			player->field_17c = 0;
++		}
++		else if ((real)player->field_17c - idle >= (real)(rest_ticks + ready_ticks))
++		{
++			player->field_17e = 0;
++			player->field_17c = (short)(rest_ticks + ready_ticks);
++		}
++
++		bool active = unit_animation_control_channel_playing(unit_index) |
++			(action->unknown24 != unit->grenade_type) |
++			TEST_FIELD_BIT(action->button_bits.bit28) | TEST_FIELD_BIT(action->button_bits.bit0);
++		bool busy = function_cc3c0(unit_index) |
++			TEST_FIELD_BIT(action->button_bits.bit26) | TEST_FIELD_BIT(action->button_bits.bit17) | TEST_FIELD_BIT(action->button_bits.bit16) |
++			TEST_FIELD_BIT(action->button_bits.bit5) | TEST_FIELD_BIT(action->button_bits.bit4) | TEST_FIELD_BIT(action->button_bits.bit0) | weapon_busy;
++
++		if (active || busy)
++		{
++			long ticks = player->field_17c - player_round_ticks((real)player->field_17e * decay);
++
++			player->field_17c = (short)(ticks < 0 ? 0 : ticks);
++			player->field_17e = 0;
++			if (active)
++				player->field_17c = (short)(player->field_17c > ready_ticks ? ready_ticks : player->field_17c);
++			if (busy)
++				player->field_17c = 0;
++		}
++		if (unit->type != 0 || !function_e4050(unit_index))
++		{
++			if (moving)
++				player->field_17c++;
++			else
++				player->field_17e++;
++		}
++	}
++	else
++	{
++		player->field_17c = 0;
++		player->field_17e = 0;
++	}
++
++	long primary_index = unit_weapon_in_slot(unit_weapon_view_get(unit_index), unit_weapon_view_get(unit_index)->current_weapon_index);
++	long secondary_index = unit_weapon_in_slot(unit_weapon_view_get(unit_index), unit_weapon_view_get(unit_index)->next_weapon_index);
++
++	if ((primary_index != NONE && function_101160(primary_index)) || (secondary_index != NONE && function_101160(secondary_index)))
++	{
++		if (action->unknown34 != NONE && !(action->unknown4c.flags & 1))
++		{
++			player->latched_object_index = action->unknown34;
++			player->latched_node_index = (short)action->unknown38;
++			player->latched_ticks = 0;
++		}
++		else if (player->latched_object_index != NONE)
++		{
++			player->latched_ticks++;
++			if ((real)player->latched_ticks * g_510c54->rate > 5.0f)
++			{
++				player->latched_object_index = NONE;
++				player->latched_node_index = NONE;
++				player->latched_ticks = 0;
++			}
++		}
++	}
++	else
++	{
++		player->latched_object_index = NONE;
++		player->latched_node_index = NONE;
++		player->latched_ticks = 0;
++	}
+ }
+ 
+ 
+@@ -4065,7 +4250,7 @@ void __stdcall function_14d3a0(byte const *input)
+                 }
+                 player_action_update_latches(index, &current);
+                 function_1e6b00(index, (s_request_source *)&current);
+-                function_14f820(index, *(long *)(player + 0x2c), (byte *)&current);
++                function_14f820(index, *(long *)(player + 0x2c), &current);
+                 function_1505f0(index, *(long *)(player + 0x2c), (byte const *)&current);
+             }
+             else if (*(long *)(object + 0x12c) == NONE) function_150790(*(long *)(player + 0x2c));
+diff --git a/src/unknown_1502e0.cpp b/src/unknown_1502e0.cpp
+index 20cffe1ef..a764e4060 100644
+--- a/src/unknown_1502e0.cpp
++++ b/src/unknown_1502e0.cpp
+@@ -1659,7 +1659,7 @@ void function_a8f10(long index, long target, short value);
+ bool function_138880(void);
+ 
+ // @retail 0x151940
+-bool function_151940(long player_index, s_target_candidate *candidate, bool primary)
++bool function_151940(long player_index, bool primary, s_target_candidate *candidate)
+ {
+ 	s_tail_player *player = tail_player_get(player_index);
+ 	bool result = false;
+diff --git a/src/unknown_1600f0.cpp b/src/unknown_1600f0.cpp
+index 96929794a..809649199 100644
+--- a/src/unknown_1600f0.cpp
++++ b/src/unknown_1600f0.cpp
+@@ -488,7 +488,7 @@ static inline long local_user_next_162de0(long user_index)
+ 	return result;
+ }
+ 
+-static inline bool voice_hears_mask_162de0(long listener_index, long talker_index)
++static __forceinline bool voice_hears_mask_162de0(long listener_index, long talker_index)
+ {
+ 	dword muted = 0;
+ 
+diff --git a/src/unknown_189a50.cpp b/src/unknown_189a50.cpp
+index 4eadf83fb..8da9ab15d 100644
+--- a/src/unknown_189a50.cpp
++++ b/src/unknown_189a50.cpp
+@@ -32,7 +32,7 @@ static inline long sound_play_on_object_marker(long object_index, long marker_na
+ 	return function_1890c0(play, object_index, marker.node_index, &marker.node_matrix.position, &marker.node_matrix.forward);
+ }
+ 
+-static inline long sound_play_unpositioned(s_sound_label_play const *play)
++static __forceinline long sound_play_unpositioned(s_sound_label_play const *play)
+ {
+ 	s_sound_request request;
+ 
+diff --git a/src/unknown_1932c0.cpp b/src/unknown_1932c0.cpp
+index f0d664661..26759cbf2 100644
+--- a/src/unknown_1932c0.cpp
++++ b/src/unknown_1932c0.cpp
+@@ -250,7 +250,7 @@ bool function_1934d0(s_surface_description* p)
+ }
+ 
+ // @retail 0x1931a0
+-long function_1931a0(long count, s_surface_description *p)
++long function_1931a0(s_surface_description *p, long count)
+ {
+ 	long index = count;
+ 
+diff --git a/src/unknown_1c5e10.cpp b/src/unknown_1c5e10.cpp
+index 3dee79cea..f446e2758 100644
+--- a/src/unknown_1c5e10.cpp
++++ b/src/unknown_1c5e10.cpp
+@@ -391,7 +391,7 @@ inline long local_profile_next(long index)
+ 	return next;
+ }
+ 
+-static inline void packed_ppr_clear(s_packed_ppr *packed)
++static __forceinline void packed_ppr_clear(s_packed_ppr *packed)
+ {
+ 	memset(packed, 0, sizeof(s_packed_ppr));
+ 	packed_con_clear(&packed->unknown64);
+diff --git a/src/unknown_1cec30.cpp b/src/unknown_1cec30.cpp
+index ae96c6d05..bb2547cdd 100644
+--- a/src/unknown_1cec30.cpp
++++ b/src/unknown_1cec30.cpp
+@@ -671,7 +671,7 @@ void havok_component_rigid_body_position_get(long rigid_body_index, s_havok_comp
+ }
+ 
+ /* retail inlines the velocity getters into this file's callers */
+-static inline void rigid_body_linear_velocity_get(s_havok_component *component, long rigid_body_index, vector3f *velocity)
++static __forceinline void rigid_body_linear_velocity_get(s_havok_component *component, long rigid_body_index, vector3f *velocity)
+ {
+ 	hkRigidBody *rigid_body = havok_component_rigid_body_get(rigid_body_index, component);
+ 
+diff --git a/src/unknown_1eb8a0.cpp b/src/unknown_1eb8a0.cpp
+index 65ea239d1..3f80d1d3f 100644
+--- a/src/unknown_1eb8a0.cpp
++++ b/src/unknown_1eb8a0.cpp
+@@ -2283,7 +2283,7 @@ static inline bool movement_body_slot(short index, long *slot)
+  return true;
+ }
+ 
+-static inline bool movement_point_sample(s_havok_component *component,
++static __forceinline bool movement_point_sample(s_havok_component *component,
+  point3f const *point, vector3f *velocity)
+ {
+  long index;
+diff --git a/src/unknown_2626b0.cpp b/src/unknown_2626b0.cpp
+index 9b5f8a88d..f4f5b4659 100644
+--- a/src/unknown_2626b0.cpp
++++ b/src/unknown_2626b0.cpp
+@@ -268,7 +268,7 @@ bool function_262590(long actor_index, s_reference reference, bool unknown)
+ bool hash_table_remove(hash_table *table, void *key);
+ bool function_13e270(hash_table *table, void *key, void const *data);
+ 
+-PRIVATE inline void reference_table_replace(hash_table *table, void *key, void const *data)
++PRIVATE __forceinline void reference_table_replace(hash_table *table, void *key, void const *data)
+ {
+ 	hash_node *node = function_13e2d0(table, key);
+ 	if (node)
+diff --git a/src/unknown_272b70.cpp b/src/unknown_272b70.cpp
+index d29489f82..c5a25fcbf 100644
+--- a/src/unknown_272b70.cpp
++++ b/src/unknown_272b70.cpp
+@@ -2920,7 +2920,7 @@ long function_276dd0(long actor_index)
+ 
+ /* sends a unit a request of type 0x24 with every other field clear; the request is this helper's own local
+    (see the note at 0x276380) */
+-PRIVATE inline bool function_276381(long unit_index)
++PRIVATE __forceinline bool function_276381(long unit_index)
+ {
+ 	s_unit_request request;
+ 	memset(&request, 0, sizeof(request));
+diff --git a/src/unknown_2accd0.cpp b/src/unknown_2accd0.cpp
+index ffc3bc7c7..8984d2a3d 100644
+--- a/src/unknown_2accd0.cpp
++++ b/src/unknown_2accd0.cpp
+@@ -109,7 +109,7 @@ inline void function_x73bce5(s_type_acf665 *file, const char *name)
+ 	file->flags |= 1;
+ }
+ 
+-inline void function_xbb02d2(s_type_acf665 *file, const char *path)
++__forceinline void function_xbb02d2(s_type_acf665 *file, const char *path)
+ {
+ 	function_x454397(file);
+ 	function_x73bce5(file, path);

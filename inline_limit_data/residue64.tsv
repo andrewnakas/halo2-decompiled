@@ -1,0 +1,119 @@
+# sites of matched callers whose retail decision does not fit a limit of 64, NOPRAG image (r1595). reason column: PROVED = tried and byte-equal; everything else is arithmetic on the cost formula (what would fit), not a tested source
+callee	caller	cost	frequency	final	retail	mark	file flags	reason
+14de70	22acb4	15	1.0	15	called	plain	/O2 /Gr	/O1 file (size rule: only very small callees expand)
+18ec20	18eaa0	17	0.4167	20	called	plain	/O2 /Gr	caller file /Ob1 in main
+335c0	335e0	23	0.5	26	called	plain	/O2 /Gr	open
+16ac0	13680	23	0.5	26	called	plain	/O2 /arch:SSE /Gr	open
+15cba0	158530	28	1.25	26	called	plain	/O2 /arch:SSE /Gr	open
+5b120	72170	32	1.0	32	called	plain	/O2 /Gr	open
+259d0	1792b0	32	0.5781	35	called	inline		open
+177c20	1792b0	33	0.5781	36	called	plain	/O2 /arch:SSE /Gr	open
+176a50	246fa0	40	1.0	40	called	plain	/O2 /arch:SSE /Gr	caller file /Ob1 in main
+259d0	1b47b0	32	0.3516	40	called	inline		open
+259d0	1b47b0	32	0.3516	40	called	inline		open
+147f4f	14a224	29	0.25	41	called	plain	/O1 /Oi /arch:SSE /Gr	/O1 file (size rule: only very small callees expand)
+25d740	1b47b0	34	0.3516	42	called	plain	/O2 /arch:SSE /Gr	open
+caf90	57080	40	0.625	43	called	plain	/O2 /arch:SSE /Gr	loop kind: with 1 preceding or enclosing `for` written as while/do the frequency is 0.125 and the final cost 80
+14a224	14a250	43	1.0	43	called	plain	/O1 /Oi /Gr	/O1 file (size rule: only very small callees expand)
+b67a0	cc460	26	0.1562	46	called	inline	/O2 /Ob1 /Gr	callee in an /Ob1 file that main marks inline: without the mark it is a call
+6df60	6dfa0	33	0.25	47	called	inline	/O2 /Ob1 /Gr	callee in an /Ob1 file that main marks inline: without the mark it is a call
+1cbcb0	10ff40	32	0.2271	47	called	plain	/O2 /arch:SSE /Gr	one test the compiler folds (or one more condition) before the call: final 67
+22acb4	13927e	48	1.0	48	called	plain	/O1 /Gr	/O1 file (size rule: only very small callees expand)
+5af50	70b70	24	0.1172	49	called	plain	/O2 /Gr /arch:SSE	loop kind: with 1 preceding or enclosing `for` written as while/do the frequency is 0.02344 and the final cost 166
+13e3e0	138b30	59	1.875	49	called	plain	/O2 /Gr	loop kind: with 1 preceding or enclosing `for` written as while/do the frequency is 0.375 and the final cost 73
+22eeee	147f4f	43	0.5	49	called	plain	/O1 /Oi /arch:SSE /Gr	/O1 file (size rule: only very small callees expand)
+baf80	b93b0	62	2.5	49	called	plain		loop kind: with 1 preceding or enclosing `for` written as while/do the frequency is 0.5 and the final cost 70
+30bf0	1a9760	63	2.5	50	called	inline		loop kind: with 1 preceding or enclosing `for` written as while/do the frequency is 0.5 and the final cost 72
+30bf0	1a9760	63	2.5	50	called	inline		loop kind: with 1 preceding or enclosing `for` written as while/do the frequency is 0.5 and the final cost 72
+1fb7e0	1bb570	38	0.3053	50	called	plain	/O2 /Gr	loop kind: with 1 preceding or enclosing `for` written as while/do the frequency is 0.06106 and the final cost 121
+58d20	71d70	35	0.2344	51	called	inline	/O2 /Ob1 /Gr	callee in an /Ob1 file that main marks inline: without the mark it is a call
+199560	199740	46	0.5	52	called	plain	/O2 /arch:SSE /Gr	one test the compiler folds (or one more condition) before the call: final 65
+138880	151940	18	0.0703	52	called	plain	/O2 /arch:SSE /Gr	one test the compiler folds (or one more condition) before the call: final 88
+1e4290	1a9760	67	2.5	53	called	inline	/O2 /Ob1 /Gr	callee in an /Ob1 file that main marks inline: without the mark it is a call
+226d0	335e0	54	1.0	54	called	plain	/O2 /arch:SSE /Gr	open
+6b380	14cdd0	76	6.25	54	called	plain	/O2 /Gr	loop kind: with 1 preceding or enclosing `for` written as while/do the frequency is 1.25 and the final cost 70
+2acb64	12bbd0	54	1.0	54	called	plain	/O1 /Oi /arch:SSE /Gr	/O1 file (size rule: only very small callees expand)
+12ba90	12b450	48	0.5	54	called	plain	/O2 /Gr	one test the compiler folds (or one more condition) before the call: final 68
+4cbb0	4cbf0	49	0.5	56	called	plain		one test the compiler folds (or one more condition) before the call: final 70
+b31b0	8dd70	71	2.5	56	called	plain	/O2 /Gr	loop kind: with 1 preceding or enclosing `for` written as while/do the frequency is 0.5 and the final cost 81
+1c6ea0	ed800	46	0.375	56	called	plain	/O2 /arch:SSE /Gr	one test the compiler folds (or one more condition) before the call: final 74
+163080	175fa0	35	0.1875	56	called	plain	/O2 /Gr	one test the compiler folds (or one more condition) before the call: final 83
+5c530	72950	57	0.9375	57	called	plain	/O2 /Gr	loop kind: with 1 preceding or enclosing `for` written as while/do the frequency is 0.1875 and the final cost 92
+b3670	8dd70	73	2.5	58	called	plain	/O2 /Gr	loop kind: with 1 preceding or enclosing `for` written as while/do the frequency is 0.5 and the final cost 83
+2b400	255b10	47	0.375	58	called	inline	/O2 /arch:SSE /Gr	one test the compiler folds (or one more condition) before the call: final 76
+122c10	9d950	73	2.5	58	called	plain	/O2 /arch:SSE /Gr	loop kind: with 1 preceding or enclosing `for` written as while/do the frequency is 0.5 and the final cost 83
+15d00	23ed30	52	0.5	59	called	plain	/O2 /arch:SSE /Gr	one test the compiler folds (or one more condition) before the call: final 74
+12aff0	21ece0	59	1.0	59	called	plain	/O2 /Ob1 /arch:SSE /Gr	one test the compiler folds (or one more condition) before the call: final 67
+12aff0	21ece0	59	1.0	59	called	plain	/O2 /Ob1 /arch:SSE /Gr	one test the compiler folds (or one more condition) before the call: final 67
+892f0	85650	79	4.0	59	called	inline	/O2 /Ob1 /arch:SSE /Gr	callee in an /Ob1 file that main marks inline: without the mark it is a call
+166283	175fa0	25	0.0938	59	called	plain	/O1 /Gr	/O1 file (size rule: only very small callees expand)
+16f3a0	176210	29	0.1172	60	called	plain	/O2 /Gr	loop kind: with 1 preceding or enclosing `for` written as while/do the frequency is 0.02344 and the final cost 201
+11bed0	21a100	81	4.5	60	called	plain	/O2 /Gr	one test the compiler folds (or one more condition) before the call: final 66
+a5980	b5ba0	77	2.8125	60	called	plain	/O2 /arch:SSE /Gr	one test the compiler folds (or one more condition) before the call: final 69
+a5980	b5a70	77	2.8125	60	called	plain	/O2 /arch:SSE /Gr	one test the compiler folds (or one more condition) before the call: final 69
+c3220	bef30	55	0.5859	60	called	plain		loop kind: with 1 preceding or enclosing `for` written as while/do the frequency is 0.1172 and the final cost 114
+5c570	72950	61	0.9375	61	called	plain	/O2 /Gr	loop kind: with 1 preceding or enclosing `for` written as while/do the frequency is 0.1875 and the final cost 98
+13d320	13d370	67	1.3672	61	called	plain	/O2 /Gr	loop kind: with 1 preceding or enclosing `for` written as while/do the frequency is 0.2734 and the final cost 92
+b5000	b6000	83	4.8333	61	called	plain	/O2 /arch:SSE /Gr	one test the compiler folds (or one more condition) before the call: final 66
+126df0	128020	58	0.7152	61	called	plain	/O2 /arch:SSE /Gr	one test the compiler folds (or one more condition) before the call: final 72
+11c080	179730	26	0.0938	61	called	plain	/O2 /arch:SSE /Gr	one test the compiler folds (or one more condition) before the call: final 101
+11c050	179730	26	0.0938	61	called	plain	/O2 /arch:SSE /Gr	one test the compiler folds (or one more condition) before the call: final 101
+1f57a0	1a8a10	61	1.0	61	called	plain	/O2 /arch:SSE /Gr	one test the compiler folds (or one more condition) before the call: final 69
+1fb7e0	1b3f60	38	0.1875	61	called	plain	/O2 /Gr	one test the compiler folds (or one more condition) before the call: final 90
+c3110	132220	39	0.1953	61	called	plain		loop kind: with 1 preceding or enclosing `for` written as while/do the frequency is 0.03906 and the final cost 176
+217480	2ad020	31	0.125	62	called	plain	/O2 /Gr	one test the compiler folds (or one more condition) before the call: final 97
+11c120	25ccd0	55	0.5	62	called	plain	/O2 /arch:SSE /Gr	one test the compiler folds (or one more condition) before the call: final 78
+17aec0	1778d0	95	48.0938	63	called	plain	/O2 /arch:SSE /Gr	one test the compiler folds (or one more condition) before the call: final 64
+caf90	57080	40	0.1953	63	called	plain	/O2 /arch:SSE /Gr	loop kind: with 1 preceding or enclosing `for` written as while/do the frequency is 0.03906 and the final cost 180
+127320	21b0e0	89	7.9346	63	called	plain	/O2 /arch:SSE /Gr	one test the compiler folds (or one more condition) before the call: final 66
+16f190	1554b0	89	6.5625	63	called	plain	/O2 /arch:SSE /Gr	one test the compiler folds (or one more condition) before the call: final 68
+14f270	152f80	95	1406.25	63	called	plain	/O2 /arch:SSE /Gr	open
+2259f0	14d3a0	65	1.0547	63	called	plain	/O2 /arch:SSE /Gr	one test the compiler folds (or one more condition) before the call: final 73
+1a47b1	1a47fd	63	1.0	63	called	plain	/O1 /Gr	/O1 file (size rule: only very small callees expand)
+259d0	1bd230	32	0.125	64	expanded	inline		one unit short (64): 1/8 of the flow; one halving fewer or a warmer branch
+6b6f0	6b730	56	0.5	64	expanded	inline	/O2 /Ob1 /arch:SSE /Gr	one unit short (64), callee file /Ob1 + inline mark: caller 6b730 is its only user in that file
+169430	df880	56	0.5	64	expanded	plain	/O2 /arch:SSE /Gr	only in the image without pragmas: the site sits in a body that main keeps apart (nested expansion)
+169430	df880	56	0.5	64	expanded	plain	/O2 /arch:SSE /Gr	only in the image without pragmas: the site sits in a body that main keeps apart (nested expansion)
+169430	df880	56	0.5	64	expanded	plain	/O2 /arch:SSE /Gr	only in the image without pragmas: the site sits in a body that main keeps apart (nested expansion)
+259d0	21b940	32	0.125	64	expanded	inline		one unit short (64): 1/8 of the flow; one halving fewer or a warmer branch
+259d0	1b23c0	32	0.125	64	expanded	inline		one unit short (64): 1/8 of the flow; one halving fewer or a warmer branch
+7af40	7aec0	65	1.0	65	expanded	plain	/O2 /arch:SSE /Gr	PROVED: `case NONE:` and `case 4:` as two cases cost 63 with the same bytes (t8.py a4)
+7af40	78580	65	1.0	65	expanded	plain	/O2 /arch:SSE /Gr	PROVED: `case NONE:` and `case 4:` as two cases cost 63 with the same bytes (t8.py a4)
+7af40	b5d40	65	1.0	65	expanded	plain	/O2 /arch:SSE /Gr	PROVED: `case NONE:` and `case 4:` as two cases cost 63 with the same bytes (t8.py a4)
+7af40	784a0	65	1.0	65	expanded	plain	/O2 /arch:SSE /Gr	PROVED: `case NONE:` and `case 4:` as two cases cost 63 with the same bytes (t8.py a4)
+21f570	125a90	64	0.8333	65	expanded	plain	/O2 /arch:SSE /Gr	only in the image without pragmas: the site sits in a body that main keeps apart (nested expansion)
+21f5a0	125a90	64	0.8333	65	expanded	plain	/O2 /arch:SSE /Gr	only in the image without pragmas: the site sits in a body that main keeps apart (nested expansion)
+70c50	5a400	58	0.5	66	expanded	plain	/O2 /Gr	only in the image without pragmas: the site sits in a body that main keeps apart (nested expansion)
+70d20	5a400	58	0.5	66	expanded	plain	/O2 /Gr	only in the image without pragmas: the site sits in a body that main keeps apart (nested expansion)
+b31b0	b3670	71	1.25	66	expanded	plain	/O2 /Gr	only in the image without pragmas: the site sits in a body that main keeps apart (nested expansion)
+6df60	6e130	33	0.125	66	expanded	inline	/O2 /Ob1 /Gr	callee marked inline in an /Ob1 file: 1..6 units short
+12a060	125a90	65	0.8333	66	expanded	plain	/O2 /arch:SSE /Gr	only in the image without pragmas: the site sits in a body that main keeps apart (nested expansion)
+1682bf	14f190	99	527.3438	66	expanded	inline	/O1 /Oi /arch:SSE /Ob1 /Gr	callee marked inline in an /Ob1 file: 1..6 units short
+14de90	ccba0	21	0.0625	66	expanded	plain	/O2 /arch:SSE /Gr	loop kind: one more preceding `for` gives final 27
+131c20	be240	68	1.0417	67	expanded	plain	/O2 /arch:SSE /Gr	loop kind: one more preceding `for` gives final 49
+a0640	8ace0	67	1.0	67	expanded	plain	/O2 /arch:SSE /Gr	only in the image without pragmas: the site sits in a body that main keeps apart (nested expansion)
+a0640	8ace0	67	1.0	67	expanded	plain	/O2 /arch:SSE /Gr	only in the image without pragmas: the site sits in a body that main keeps apart (nested expansion)
+bb7b0	9af00	47	0.25	67	expanded	plain		only in the image without pragmas: the site sits in a body that main keeps apart (nested expansion)
+16658d	1664da	68	1.0	68	expanded	plain	/O1 /Gr	callee has a loop: its share depends on the spelling (as 0x7af40)
+1237a0	1238f0	68	1.0	68	expanded	plain	/O2 /Gr	callee has a loop: its share depends on the spelling (as 0x7af40)
+e6fe0	c58f0	47	0.2344	68	expanded	plain	/O2 /Gr	loop kind: one more preceding `for` gives final 44
+15b2f0	192420	60	0.5	68	expanded	plain	/O2 /Gr	only in the image without pragmas: the site sits in a body that main keeps apart (nested expansion)
+82a40	73310	61	0.5	69	expanded	plain	/O2 /arch:SSE /Gr	only in the image without pragmas: the site sits in a body that main keeps apart (nested expansion)
+1233f0	18ed00	61	0.5	69	expanded	plain	/O2 /Gr	only in the image without pragmas: the site sits in a body that main keeps apart (nested expansion)
+12afc0	113980	22	0.0625	69	expanded	plain	/O2 /arch:SSE /Gr	loop kind: one more preceding `for` gives final 28
+1ee500	1ee4d0	22	0.0625	69	expanded	plain		only in the image without pragmas: the site sits in a body that main keeps apart (nested expansion)
+16a040	1c8df0	20	0.0547	69	expanded	plain	/O2 /arch:SSE /Gr	only in the image without pragmas: the site sits in a body that main keeps apart (nested expansion)
+16a040	1c8df0	20	0.0547	69	expanded	plain	/O2 /arch:SSE /Gr	only in the image without pragmas: the site sits in a body that main keeps apart (nested expansion)
+16a040	1c8df0	20	0.0547	69	expanded	plain	/O2 /arch:SSE /Gr	only in the image without pragmas: the site sits in a body that main keeps apart (nested expansion)
+16a040	1c8df0	20	0.0547	69	expanded	plain	/O2 /arch:SSE /Gr	only in the image without pragmas: the site sits in a body that main keeps apart (nested expansion)
+16a040	1c8df0	20	0.0547	69	expanded	plain	/O2 /arch:SSE /Gr	only in the image without pragmas: the site sits in a body that main keeps apart (nested expansion)
+16a040	1c8df0	20	0.0547	69	expanded	plain	/O2 /arch:SSE /Gr	only in the image without pragmas: the site sits in a body that main keeps apart (nested expansion)
+22c330	1471e0	76	1.25	70	expanded	plain	/O2 /arch:SSE /Gr	only in the image without pragmas: the site sits in a body that main keeps apart (nested expansion)
+5c290	5a400	70	0.9375	70	expanded	plain	/O2 /Gr /arch:SSE	only in the image without pragmas: the site sits in a body that main keeps apart (nested expansion)
+5c290	5a400	70	0.9375	70	expanded	plain	/O2 /Gr /arch:SSE	only in the image without pragmas: the site sits in a body that main keeps apart (nested expansion)
+11c120	178020	52	0.2812	70	expanded	plain	/O2 /arch:SSE /Gr	only in the image without pragmas: the site sits in a body that main keeps apart (nested expansion)
+11c120	178020	52	0.2812	70	expanded	plain	/O2 /arch:SSE /Gr	only in the image without pragmas: the site sits in a body that main keeps apart (nested expansion)
+86590	85600	49	0.25	70	expanded	inline	/O2 /Ob1 /arch:SSE /Gr	callee marked inline in an /Ob1 file: 1..6 units short
+290c80	26ae30	65	0.625	70	expanded	plain	/O2 /Gr	loop kind: one more preceding `for` gives final 50
+235a0	23690	58	0.3906	70	expanded	plain	/O2 /arch:SSE /Gr	loop kind: one more preceding `for` gives final 48
+b58c0	157670	75	1.25	70	expanded	plain	/O2 /Gr /arch:SSE	loop kind: one more preceding `for` gives final 54
