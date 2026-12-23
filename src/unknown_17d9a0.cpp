@@ -428,7 +428,7 @@ struct s_decal_placement
 };
 
 // @retail 0x17ed70
-void decal_placement_copy(s_decal_placement const *in, s_decal_placement *out)
+s_decal_placement *decal_placement_copy(s_decal_placement *out, s_decal_placement const *in)
 {
 	out->unknown00 = in->unknown00;
 	out->unknown04 = in->unknown04;
@@ -451,6 +451,7 @@ void decal_placement_copy(s_decal_placement const *in, s_decal_placement *out)
 	out->unknown58 = in->unknown58;
 	out->unknown59 = in->unknown59;
 	out->unknown5a = in->unknown5a;
+	return out;
 }
 
 struct s_decal_projection_17fd20
@@ -1504,16 +1505,17 @@ int __stdcall function_1429d0(transform4x3f const *matrix, long count,
 // condition 390 (1787 B); the neighbour's direction transformed into its own local, as the primary hit's is, 392 (1792
 // B). Repeats: the excluded index set first and used to index the bounds 409, the published point and the center
 // assigned in one chain 363. Body unchanged.
+struct s_decal_mesh_record { byte unknown00[0x70]; s_decal_mesh_view view; byte unknowna0[0xc8 - 0x70 - sizeof(s_decal_mesh_view)]; };
 // @retail 0x17e670
 void function_17e670(point3f const *point, s_effect_source *source, long tag_index,
-    vector3f const *vector, real radius, long unknown0, long unknown1, long unknown2)
+    vector3f const *vector, real radius, bool deterministic, long unknown1, long unknown2)
 {
     if (!g_46dd48)
         return;
     s_decal_definition_17ef10 const *definition =
         (s_decal_definition_17ef10 const *)g_4e3b44[tag_index & 0xffff].bytes;
     dword saved_seed = g_4e7408->seed;
-    bool deterministic = (byte)unknown0 != 0;
+    bool world_hit = false;
     if (deterministic)
     {
         dword const *bits = (dword const *)point;
@@ -1521,12 +1523,14 @@ void function_17e670(point3f const *point, s_effect_source *source, long tag_ind
     }
     long excluded = -1;
     long cluster = -1;
-    bool world_hit = false;
     point3f center;
     vector3f direction = *vector;
     function_30bf0(&direction);
     point3f start;
-    point_offset_along_vector(point, &direction, -0.01f, &start);
+    start.x = point->x - direction.i * 0.01f;
+    start.y = point->y - direction.j * 0.01f;
+    start.z = point->z - direction.k * 0.01f;
+    {
     s_decal_placement collision;
     collision.unknown24 = -1;
     s_decal_placement *placement = (s_decal_placement *)source;
@@ -1535,10 +1539,11 @@ void function_17e670(point3f const *point, s_effect_source *source, long tag_ind
     {
         found = function_1697c0(0x20800007, &start, vector, -1, -1,
             (s_collision_result_1697c0 *)&collision);
-        placement = &collision;
     }
     if (found)
     {
+        if (!placement || placement->unknown00 == 4)
+            placement = &collision;
         cluster = (short)placement->unknown20;
         if (placement->unknown00 == 1)
         {
@@ -1552,10 +1557,10 @@ void function_17e670(point3f const *point, s_effect_source *source, long tag_ind
         else if (placement->unknown00 == 3)
         {
             s_decal_bound_17e490 *bound = &((s_decal_bsp_17e490 *)g_4e0348)->bounds[placement->unknown3c];
-            s_decal_mesh_view const *mesh = (s_decal_mesh_view const *)(((s_decal_bsp_17e490 *)g_4e0348)->meshes + bound->mesh_index * 0xc8 + 0x70);
+            s_decal_mesh_record const *mesh = &((s_decal_mesh_record const *)((s_decal_bsp_17e490 *)g_4e0348)->meshes)[bound->mesh_index];
             transform4x3f const *matrix = (transform4x3f const *)bound;
             if (placement != &collision)
-                decal_placement_copy(placement, &collision);
+                decal_placement_copy(&collision, placement);
             excluded = placement->unknown3c;
             center = placement->position;
             function_142700(matrix, &collision.position, &collision.position);
@@ -1564,12 +1569,13 @@ void function_17e670(point3f const *point, s_effect_source *source, long tag_ind
             function_1427f0(matrix, vector, &local_direction);
             g_510c80 = center;
             g_46dd4c = 1;
-            if (function_17ee20(mesh, matrix, tag_index, &collision, &local_direction,
+            if (function_17ee20(&mesh->view, matrix, tag_index, &collision, &local_direction,
                 radius, deterministic, unknown1, unknown2) && unknown2)
                 function_1429d0(matrix, 4, (point3f const *)unknown2, (point3f *)unknown2);
         }
     }
-    if (!deterministic && definition->maximum_radius * 2.0f > 0.2f && (world_hit || excluded != -1))
+    }
+    if (definition->maximum_radius * 2.0f > 0.2f && !deterministic && (world_hit || excluded != -1))
     {
         real search_radius = radius * definition->maximum_radius * 0.25f;
         s_decal_bound_17e490 *nearby[1024];
@@ -1577,27 +1583,26 @@ void function_17e670(point3f const *point, s_effect_source *source, long tag_ind
         for (long i = 0; i < count; ++i)
         {
             s_decal_bound_17e490 *bound = nearby[i];
-            s_decal_mesh_view const *mesh = (s_decal_mesh_view const *)(((s_decal_bsp_17e490 *)g_4e0348)->meshes + bound->mesh_index * 0xc8 + 0x70);
+            s_decal_mesh_record const *mesh = &((s_decal_mesh_record const *)((s_decal_bsp_17e490 *)g_4e0348)->meshes)[bound->mesh_index];
             s_decal_placement adjacent;
             adjacent.unknown24 = -1;
-            direction.i = bound->center.x - center.x;
-            direction.j = bound->center.y - center.y;
-            direction.k = bound->center.z - center.z;
-            if (function_30bf0(&direction) >= 0.0001f)
+            vector3f delta;
+            vector3d_from_points3d(&center, &bound->center, &delta);
+            if (function_30bf0(&delta) >= 0.0001f)
             {
                 point3f origin;
-                point_offset_along_vector(&center, &direction, 0.01f, &origin);
-                vector3f_scale(&direction, search_radius * 2.0f, &direction);
-                if (function_1697c0(0x800005, &origin, &direction, -1, -1,
+                point_offset_along_vector(&center, &delta, 0.01f, &origin);
+                vector3f_scale(&delta, search_radius * 2.0f, &delta);
+                if (function_1697c0(0x800005, &origin, &delta, -1, -1,
                     (s_collision_result_1697c0 *)&adjacent) && adjacent.unknown00 == 3
-                    && &((s_decal_bsp_17e490 *)g_4e0348)->bounds[adjacent.unknown3c] == bound)
+                    && bound == &((s_decal_bsp_17e490 *)g_4e0348)->bounds[adjacent.unknown3c])
                 {
                     transform4x3f const *matrix = (transform4x3f const *)bound;
                     function_142700(matrix, &adjacent.position, &adjacent.position);
                     function_1428b0(matrix, &adjacent.plane, &adjacent.plane);
-                    function_1427f0(matrix, &direction, &direction);
+                    function_1427f0(matrix, &delta, &delta);
                     g_46dd4c = 2;
-                    function_17ee20(mesh, matrix, tag_index, &adjacent, &direction,
+                    function_17ee20(&mesh->view, matrix, tag_index, &adjacent, &delta,
                         radius, false, unknown1, 0);
                 }
             }
@@ -1605,19 +1610,14 @@ void function_17e670(point3f const *point, s_effect_source *source, long tag_ind
         if (!world_hit)
         {
             vector3f axes[6] = {{1,0,0},{-1,0,0},{0,1,0},{0,-1,0},{0,0,1},{0,0,-1}};
-            real length = search_radius * 2.0f;
-            for (long j = 0; j < 6; ++j)
+            for (long j = 0; j < sizeof(axes) / sizeof(axes[0]); ++j)
             {
-                point3f origin;
-                origin.x = axes[j].i * 0.01f + center.x;
-                origin.y = axes[j].j * 0.01f + center.y;
-                origin.z = axes[j].k * 0.01f + center.z;
-                vector3f ray;
-                ray.i = axes[j].i * length;
-                ray.j = axes[j].j * length;
-                ray.k = axes[j].k * length;
                 s_decal_placement world;
                 world.unknown24 = -1;
+                point3f origin;
+                point_offset_along_vector(&center, &axes[j], 0.01f, &origin);
+                vector3f ray;
+                vector3f_scale(&axes[j], search_radius * 2.0f, &ray);
                 if (function_1697c0(0x20800007, &origin, &ray, -1, -1,
                     (s_collision_result_1697c0 *)&world) && world.unknown00 == 1)
                 {
