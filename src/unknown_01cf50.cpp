@@ -4933,40 +4933,50 @@ void function_48010(real const *color);
 // @retail 0x47930
 void function_47930(word flags, long format, long mode)
 {
-    function_0222d0(D3DRS_CULLMODE, (flags & 1) ? 0 : D3DCULL_CCW);
+    function_0222d0(D3DRS_CULLMODE, (flags & 1) ? 0 : 0x901);
     function_0222d0(D3DRS_COLORWRITEENABLE, (flags & 8) ? 0 : 0x10101);
     function_0222d0(D3DRS_ZENABLE, flags & 2);
     function_0222d0(D3DRS_ZFUNC, D3DCMP_LESSEQUAL);
-    function_0222d0(D3DRS_ZWRITEENABLE, (flags >> 2) & 1);
+    function_0222d0(D3DRS_ZWRITEENABLE, (flags & 4) != 0);
     function_0222d0(D3DRS_ZBIAS, 0);
     D3DDevice_SetVertexData2f(8, 1.0f, 0.0f);
-    function_48010((real const *)g_4686cc);
+    function_48010(&g_4686cc->alpha);
     if (!(fabs(g_4b8494 - 1.0f) < 0.0001f))
     {
         D3DDevice_SetStipple(function_1c290(1.0f));
         g_4b8494 = 1.0f;
     }
-    if (!(format == 1)) {
-        function_1c590((s_shader_cache *)g_51f0f0,
-            *(long *)(*(byte **)(g_485a80 + 0x5c) + 0x54), 0);
-        function_1ccb0(39);
-    } else {
-        function_1c590((s_shader_cache *)g_51f0f0,
-            *(long *)(*(byte **)(g_485a80 + 0x5c) + 0x24), 0);
-        function_1ccb0(40);
-        real identity[12] = { 1.0f, 0.0f, 0.0f, 0.0f,
-            0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f };
-        D3DDevice_SetVertexShaderConstant(78, identity, 3);
+    switch (format)
+    {
+    case 1:
+    {
+        function_1c590((s_shader_cache *)g_51f0f0, *(long *)(*(byte **)(g_485a80 + 0x5c) + 0x24), 0);
+        function_1ccb0(0x28);
+        real transform[12] = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f};
+        D3DDevice_SetVertexShaderConstant(78, transform, 3);
+        break;
+    }
+    default:
+        function_1c590((s_shader_cache *)g_51f0f0, *(long *)(*(byte **)(g_485a80 + 0x5c) + 0x54), 0);
+        function_1ccb0(0x27);
+        break;
+    case 0:
+        function_1c590((s_shader_cache *)g_51f0f0, *(long *)(*(byte **)(g_485a80 + 0x5c) + 0x54), 0);
+        function_1ccb0(0x27);
+        break;
     }
     function_1c710(g_51f0f0);
-    if (!(mode)) {
+    switch (mode)
+    {
+    case 0:
         function_0222d0(D3DRS_ALPHABLENDENABLE, 0);
         function_0222d0(D3DRS_ALPHATESTENABLE, 0);
         memset(&g_484f68, 0, sizeof(g_484f68));
         g_484f68.PSCombinerCount = 1;
         g_484f68.PSFinalCombinerInputsABCD = 0x20;
-        D3DDevice_SetPixelShaderProgram(&g_484f68);
-    } else {
+        D3DDevice::SetPixelShaderProgram(&g_484f68);
+            break;
+    default:
         if (mode == 1 || mode == 2 || mode == 3)
         {
             function_0222d0(D3DRS_ALPHABLENDENABLE, 0);
@@ -4974,16 +4984,16 @@ void function_47930(word flags, long format, long mode)
         else if (mode == 4 || mode == 5)
         {
             function_0222d0(D3DRS_ALPHABLENDENABLE, 1);
-            function_0222d0(D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
-            function_0222d0(D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
-            function_0222d0(D3DRS_BLENDOP, D3DBLENDOP_ADD);
+            function_0222d0(D3DRS_SRCBLEND, 0x302);
+            function_0222d0(D3DRS_DESTBLEND, 0x303);
+            function_0222d0(D3DRS_BLENDOP, 0x8006);
         }
         else
         {
             function_0222d0(D3DRS_ALPHABLENDENABLE, 1);
-            function_0222d0(D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
-            function_0222d0(D3DRS_DESTBLEND, D3DBLEND_ONE);
-            function_0222d0(D3DRS_BLENDOP, D3DBLENDOP_ADD);
+            function_0222d0(D3DRS_SRCBLEND, 0x302);
+            function_0222d0(D3DRS_DESTBLEND, 1);
+            function_0222d0(D3DRS_BLENDOP, 0x8006);
         }
         function_0222d0(D3DRS_ALPHATESTENABLE, 0);
         memset(&g_484f68, 0, sizeof(g_484f68));
@@ -4999,7 +5009,7 @@ void function_47930(word flags, long format, long mode)
             g_484f68.PSRGBOutputs[2] = 0x45;
             g_484f68.PSFinalCombinerInputsABCD = 0x50f0004;
             g_484f68.PSFinalCombinerInputsEFG = 0xc0d1400;
-            D3DDevice_SetPixelShaderProgram(&g_484f68);
+            D3DDevice::SetPixelShaderProgram(&g_484f68);
         }
         else if (mode == 3 || mode == 5 || mode == 8)
         {
@@ -5024,28 +5034,29 @@ void function_47930(word flags, long format, long mode)
                 g_484f68.PSAlphaOutputs[1] = 0xd0;
             g_484f68.PSFinalCombinerInputsABCD = 0xd;
             g_484f68.PSFinalCombinerInputsEFG = 0x1d00;
-            D3DDevice_SetPixelShaderProgram(&g_484f68);
+            D3DDevice::SetPixelShaderProgram(&g_484f68);
+        }
+        else if (mode == 2)
+        {
+            g_484f68.PSCombinerCount = 1;
+            g_484f68.PSAlphaInputs[0] = 0x15180000;
+            g_484f68.PSAlphaOutputs[0] = 0xc0;
+            g_484f68.PSFinalCombinerInputsABCD = 5;
+            g_484f68.PSFinalCombinerInputsEFG = 0x1c00;
+            D3DDevice::SetPixelShaderProgram(&g_484f68);
         }
         else
         {
-            g_484f68.PSFinalCombinerInputsEFG = 0x1c00;
-            g_484f68.PSAlphaInputs[0] = 0x15180000;
             g_484f68.PSCombinerCount = 1;
-            if (mode == 2)
-            {
-                g_484f68.PSAlphaOutputs[0] = 0xc0;
-                g_484f68.PSFinalCombinerInputsABCD = 5;
-                D3DDevice_SetPixelShaderProgram(&g_484f68);
-            }
-            else
-            {
-                g_484f68.PSRGBOutputs[0] = 0xc0;
-                g_484f68.PSAlphaOutputs[0] = 0xc0;
-                g_484f68.PSRGBInputs[0] = 0x5080000;
-                g_484f68.PSFinalCombinerInputsABCD = 0xc;
-                D3DDevice_SetPixelShaderProgram(&g_484f68);
-            }
+            g_484f68.PSRGBInputs[0] = 0x5080000;
+            g_484f68.PSRGBOutputs[0] = 0xc0;
+            g_484f68.PSAlphaInputs[0] = 0x15180000;
+            g_484f68.PSAlphaOutputs[0] = 0xc0;
+            g_484f68.PSFinalCombinerInputsABCD = 0xc;
+            g_484f68.PSFinalCombinerInputsEFG = 0x1c00;
+            D3DDevice::SetPixelShaderProgram(&g_484f68);
         }
+        break;
     }
 }
 
