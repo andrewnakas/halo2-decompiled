@@ -684,11 +684,11 @@ D3DTexture *texture_cache_bitmap_get_shared_texture(s_bitmap_data *bitmap)
 
 		if (texture->Common || bitmap->hardware_lock > 0)
 		{
+			result = texture;
 			if ((long)texture->Common <= 0)
 			{
 				texture_cache_bitmap_build_texture(bitmap);
 			}
-			result = texture;
 		}
 	}
 	return result;
@@ -2349,15 +2349,24 @@ D3DTexture *function_12ce00(s_bitmap_data *bitmap, dword flags, real bias)
 
     if (!unscaled)
     {
-        result = texture_cache_bitmap_get_shared_texture(bitmap);
-        if (g_4e6470 > 0 && (g_4e6474 == 0 ||
-            (g_4e6474 == 1 && bitmap->cache_format == 3)))
+        D3DTexture *shared = texture_cache_bitmap_get_shared_texture(bitmap);
+        if (g_4e6470 > 0)
         {
-            restricted = true;
-            wait = g_4e6470 == 1;
+            result = shared;
+            if (g_4e6474 == 0 || (g_4e6474 == 1 && bitmap->cache_format == 3))
+            {
+                restricted = true;
+                wait = g_4e6470 == 1;
+            }
+            else if (shared && !(bitmap->flags & 0x80))
+                wait = false;
         }
         else
-            wait &= !result || (bitmap->flags & 0x80) != 0;
+        {
+            result = shared;
+            if (shared && !(bitmap->flags & 0x80))
+                wait = false;
+        }
     }
     if (((g_4e647b && texture_cache_format_scalable(bitmap->cache_format)) ||
         bias >= bitmap->minimum_scale) && result)
@@ -2403,8 +2412,7 @@ D3DTexture *function_12ce00(s_bitmap_data *bitmap, dword flags, real bias)
                 result = (D3DTexture *)g_485aec;
                 break;
             }
-            g_4e647a = true;
-            return result;
+            failed = true;
         }
     }
     if (failed)
