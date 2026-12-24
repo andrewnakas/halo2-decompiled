@@ -92,22 +92,15 @@ long function_2078f0(long const *object_index, s_impact_data const *data, vector
 // @retail 0x2079f0
 void function_2079f0(long const *object_index, long type, bool preserve)
 {
-	(void)&type;
-	(void)&preserve;
-	s_impact_object_view *object = ((s_impact_object_header *)g_4e0300->data)[*object_index & 0xffff].object;
-	s_havok_component *component = havok_component_get(object->component_index);
+	s_havok_component *component = &((s_havok_component *)g_51e9b8->data)[
+		((s_impact_object_header *)g_4e0300->data)[*object_index & 0xffff].object->component_index & 0xffff];
 	if (!preserve)
 	{
-		for (long i = 0; ; i++)
+		for (long i = 0; i < (component->unknown20 == NONE ? 0 : ((s_havok_component_impacts *)g_51ec00->data)[component->unknown20 & 0xffff].count); i++)
 		{
-			long index = component->unknown20;
-			long count = index == NONE ? 0 : ((s_havok_component_impacts *)g_51ec00->data)[index & 0xffff].count;
-			if (i >= count)
-				break;
-			long impact_index = ((s_havok_component_impacts *)g_51ec00->data)[index & 0xffff].impact_indices[i];
-			s_component_impact_view *impact = &((s_component_impact_view *)g_51ebfc->data)[impact_index & 0xffff];
+			s_component_impact_view *impact = &((s_component_impact_view *)g_51ebfc->data)[((s_havok_component_impacts *)g_51ec00->data)[component->unknown20 & 0xffff].impact_indices[i] & 0xffff];
 			if (impact->count > 0 && impact->type == type)
-				impact_release(impact_index, (s_impact *)impact);
+				impact_release(((s_havok_component_impacts *)g_51ec00->data)[component->unknown20 & 0xffff].impact_indices[i], (s_impact *)impact);
 		}
 	}
 }
